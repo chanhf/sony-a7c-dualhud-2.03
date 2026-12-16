@@ -1,0 +1,39 @@
+{
+  "firmware": "ILCE-7C v2.03 (ILCE7CV203), /version.txt = 39119_08.2026013101",
+  "process": {"name": "im.elf", "pid_hint": 156},
+  "cave": {
+    "base": "0x0759A9D4",
+    "clean_from": "0x0759A9D4",
+    "clean_to": "0x0759EA90",
+    "len": 16254,
+    "source": "libObj.so .text 零填充 file 0x11919d2 起 16258 B（实测本地固件 .text 里的最大零段）",
+    "why_here": "距 getResID 入口 0x06C69120 仅 +9.64 MB，落在 b.w 的 ±16 MB 内；上游 bionz-x-research 同类做法叫 RX zero injection home"
+  },
+  "scratch": {"base": "0x07880400", "len": "0x80", "counter_off": "0x0", "buf_off": "0x40",
+              "note": "libObj .bss，实测两次间隔读全零（0x07880000 起连续 30 KB 零区）。上游 B21：r-xp 只能执行不能写数据"},
+  "hook": {
+    "module": "libObj.so",
+    "target_vaddr": "0x00861121",
+    "entry_vaddr": "0x00861120",
+    "entry_orig_bytes": "b0b500af",
+    "resume_vaddr": "0x00861124"
+  },
+  "layout": {
+    "slot": "0x29",
+    "inplace_file": "out/record_0x29_inplace.bin",
+    "original_from": "fw/viewStlrec.uxc",
+    "fingerprint": {
+      "tbl_off": "0x18",
+      "tbl": "0x38",
+      "w_end_off": "0x1C",
+      "w_end": "0x9a0",
+      "len_off": "0x20",
+      "len": 2785
+    }
+  },
+  "known_from_upstream": {
+    "hint_1": "menu-touch 的洞穴 0x754F800 是按 libObj≈0x63BCD00 算的，本机 0x06408000，差 85 MB，不可用",
+    "hint_2": "bionz-x-research/prism-research：ZV-E10 libObj 的 RX 零填充在 0x011964ee，本机该偏移是字符串表，不可搬",
+    "hint_3": "上游一律 file offset/VADDR + 现取载入基址，禁止把基址写死"
+  }
+}

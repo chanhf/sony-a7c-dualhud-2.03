@@ -1,0 +1,10 @@
+符号 1 / 目标 1 / 丢弃 0
+
+    7  _ZN8GEN_Icon12setPosOffsetEff
+        0x7eb6c4 BLX   in _ZN11PAS_Balloon4castEPN2ux6wgtsys6WidgetE+0x168
+        0x81b7f8 BLX   in _ZN8PAS_Icon4castEPN2ux6wgtsys6WidgetE+0x134
+        0x831d18 BLX   in _ZN13PAS_Histogram4castEPN2ux6wgtsys6WidgetE+0x248
+        0x8433f8 BLX   in _ZN18PAS_IconProcessing4castEPN2ux6wgtsys6Widget+0x220
+        0x852e54 BLX   in _ZN15PAS_IconRosario4castEPN2ux6wgtsys6WidgetE+0x134
+        0x85f814 BLX   in _ZN14PAS_BtnImageTp4castEPN2ux6wgtsys6WidgetE+0xfc
+        0x85fad8 BLX   in _ZN14PAS_BtnImageTp4castEPN2ux6wgtsys6WidgetE+0x3c0

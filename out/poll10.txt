@@ -1,0 +1,16 @@
+start idx=232 total=232 magic=30474144
+   2.4s total=244 cast=122 setA=0 feed=61 wrap=61 dtor=0 dfull=0
+  12.7s total=431 cast=210 setA=12 feed=104 wrap=104 dtor=0 dfull=1
+  >> fid6 this=0x22044800 lr=0x0698107F ret=0x069838F7 (seq_abs=373)
+  23.2s total=665 cast=328 setA=15 feed=160 wrap=160 dtor=0 dfull=2
+  33.6s total=841 cast=416 setA=15 feed=204 wrap=204 dtor=0 dfull=2
+  53.4s total=1161 cast=576 setA=15 feed=284 wrap=284 dtor=0 dfull=2
+  67.5s total=1401 cast=696 setA=15 feed=344 wrap=344 dtor=0 dfull=2
+  78.1s total=1601 cast=796 setA=15 feed=394 wrap=394 dtor=0 dfull=2
+  88.6s total=1793 cast=892 setA=15 feed=442 wrap=442 dtor=0 dfull=2
+  99.3s total=2013 cast=1002 setA=15 feed=497 wrap=497 dtor=0 dfull=2
+ 109.8s total=2213 cast=1102 setA=15 feed=547 wrap=547 dtor=0 dfull=2
+ 124.8s total=2553 cast=1272 setA=15 feed=632 wrap=632 dtor=0 dfull=2
+ 135.5s total=2737 cast=1364 setA=15 feed=678 wrap=678 dtor=0 dfull=2
+ 148.3s total=2965 cast=1478 setA=15 feed=735 wrap=735 dtor=0 dfull=2
+poll end

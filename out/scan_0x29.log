@@ -1,0 +1,52 @@
+pid 156  槽 0x29  r_len=2785  签名 38 00 00 00 a0 09 00 00 e1 0a 00 00
+候选区间 54 个 / 37.8 MB
+
+-- 0x07769000-0x0785d000 rw-p /usr/lib/libObj.so (976 KB)
+   0x7770000  0.0 MB  1 s  21 KB/s
+   0x77a8000  0.2 MB  13 s  19 KB/s
+   0x77e0000  0.5 MB  25 s  19 KB/s
+   0x7818000  0.7 MB  34 s  20 KB/s
+   0x7850000  0.9 MB  44 s  21 KB/s
+
+-- 0x1730d000-0x17522000 rw-p /usr/lib/viewUnified2.so (2132 KB)
+   0x1733e000  1.1 MB  54 s  22 KB/s
+   0x17376000  1.4 MB  64 s  22 KB/s
+   0x173ae000  1.6 MB  74 s  22 KB/s
+   0x173e6000  1.8 MB  83 s  22 KB/s
+   0x1741e000  2.0 MB  92 s  22 KB/s
+   0x17456000  2.2 MB  102 s  23 KB/s
+   0x1748e000  2.5 MB  112 s  23 KB/s
+   0x174c6000  2.7 MB  121 s  23 KB/s
+   0x174fe000  2.9 MB  131 s  23 KB/s
+
+-- 0x085e0000-0x08eae000 rw-p (匿名) (9016 KB)
+   0x8618000  3.3 MB  147 s  23 KB/s
+   0x8650000  3.5 MB  157 s  23 KB/s
+   0x8688000  3.7 MB  166 s  23 KB/s
+   0x86c0000  3.9 MB  176 s  23 KB/s
+   0x86f8000  4.2 MB  185 s  23 KB/s
+   0x8730000  4.4 MB  195 s  23 KB/s
+   0x8768000  4.6 MB  205 s  23 KB/s
+   0x87a0000  4.8 MB  214 s  23 KB/s
+   0x87d8000  5.0 MB  224 s  23 KB/s
+   0x8810000  5.2 MB  233 s  23 KB/s
+   0x8848000  5.5 MB  243 s  23 KB/s
+   0x8880000  5.7 MB  252 s  23 KB/s
+   0x88b8000  5.9 MB  262 s  23 KB/s
+   0x88f0000  6.1 MB  271 s  23 KB/s
+   0x8928000  6.3 MB  281 s  23 KB/s
+   0x8960000  6.6 MB  290 s  23 KB/s
+   0x8998000  6.8 MB  300 s  23 KB/s
+   0x89d0000  7.0 MB  309 s  23 KB/s
+   0x8a08000  7.2 MB  319 s  23 KB/s
+   0x8a40000  7.4 MB  328 s  23 KB/s
+   0x8a78000  7.7 MB  338 s  23 KB/s
+   0x8ab0000  7.9 MB  347 s  23 KB/s
+   0x8ae8000  8.1 MB  357 s  23 KB/s
+   0x8b20000  8.3 MB  366 s  23 KB/s
+   0x8b58000  8.5 MB  376 s  23 KB/s
+   0x8b90000  8.8 MB  385 s  23 KB/s
+   0x8bc8000  9.0 MB  395 s  23 KB/s
+   0x8c00000  9.2 MB  404 s  23 KB/s
+   0x8c38000  9.4 MB  414 s  23 KB/s
+   0x8c70000  9.6 MB  423 s  23 KB/s

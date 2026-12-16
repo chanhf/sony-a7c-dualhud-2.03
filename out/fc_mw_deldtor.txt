@@ -1,0 +1,6 @@
+=== ARM 模式看 0x5EA910 附近（判断是否 PLT 桩）===
+  0x5EA908  smullseq r8, lr, lr, r4
+  0x5EA90C  andeq    sb, r0, ip, ror #15
+
+=== Thumb 扫描 .text，找 bl/b.w 目标 == 0x5EA910 或 0x5EA911 ===
+命中 0 处

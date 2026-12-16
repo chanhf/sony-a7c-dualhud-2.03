@@ -1,0 +1,6 @@
+=== ARM 模式看 0x5ED4F6 附近（判断是否 PLT 桩）===
+  0x5ED4EE  ldmdavs  fp, {r8, sb, sl, fp, sp, pc}
+  0x5ED4F2  stclt    p7, c4, [r0, #0x260]
+
+=== Thumb 扫描 .text，找 bl/b.w 目标 == 0x5ED4F6 或 0x5ED4F7 ===
+命中 0 处

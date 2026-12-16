@@ -1,0 +1,20 @@
+{
+ "cave_base": "0x754f800",
+ "cave_len": 2048,
+ "libobj_base": null,
+ "items": [
+  {
+   "name": "probe_getresid",
+   "src": "src/probe_getresid.S",
+   "bin": "out/probe_getresid.bin",
+   "size": 56,
+   "md5": "5623ede98a8876012c35e2c09610ebf3",
+   "cave_free": 1992,
+   "placeholder_off": "0x34",
+   "resume_value": "\u586b (libObj_base+0x861124)|1",
+   "verdict": "PASS",
+   "problems": [],
+   "insns": 21
+  }
+ ]
+}

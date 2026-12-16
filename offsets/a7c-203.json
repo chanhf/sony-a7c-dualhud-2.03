@@ -1,0 +1,67 @@
+{
+  "firmware": "ILCE-7C v2.03 (ILCE7CV203)",
+  "note": "偏移全部为 ET_DYN 链接期 vaddr；运行时 = 模块加载基址 + 该值。",
+  "files": {
+    "libObj.so": {
+      "size": 21285392,
+      "sha256": "a05b335ef505cc830d1f7fbead792eca4e77dbdb4e642d2225bd9983201ddfa8"
+    },
+    "viewUnified2.so": {
+      "size": 13605332,
+      "sha256": "236532d4434ceaf5b575aca284fbdca99c8bb4cf2eea638c3f2064feb3182d77"
+    },
+    "viewStlrec.uxc": {
+      "size": 34512,
+      "sha256": "0b37b98f7efe69a67ac7f1fecdda15810a3827f473117864a126fa482785a488"
+    }
+  },
+  "hook": {
+    "module": "libObj.so",
+    "symbol": "_ZNK5libra9RecordPtr8getResIDEv",
+    "real_vaddr": "0x00861121",
+    "got_slot_vaddr": "0x013d2f90",
+    "plt_stub_vaddr": "0x00107e0c",
+    "call_sites": 21,
+    "unused_targets": {
+      "UserGetLayoutMode": {
+        "vaddr": "0x0049d96d",
+        "got_slot": "0x00b867a4",
+        "why_unused": "0 调用点 / 0 指针引用，A7C 的 DISP 决策不经过它"
+      },
+      "LayoutConverter_getLayoutMasterWidgetID": {
+        "vaddr": "0x005eece7",
+        "why_unused": "0 直接调用 / 0 PLT / 0 指针引用，走虚派发"
+      },
+      "LkmLayoutModeMngrIF_GetLayoutMode": {
+        "vaddr": "0x0055739d",
+        "why_unused": "0 调用点"
+      },
+      "LkmLayoutModeMngrIF_SetLayoutToggleTableMode": {
+        "vaddr": "0x00557479",
+        "why_unused": "仅作为将来加档位的备选入口"
+      }
+    }
+  },
+  "layout": {
+    "target_res_id": "0x02008029",
+    "level_slot": "0x29",
+    "hist_slot": "0x2a",
+    "orig_len": 2785,
+    "orig_tbl": "0x38",
+    "orig_w_end": "0x9a0",
+    "orig_widget_count": 40,
+    "src_master_id": "0xd1073927",
+    "new_master_id": "0xd1153927",
+    "patched_len": 2847
+  },
+  "payload": {
+    "default_path": "/mnt/dual_hud/dual_hud_slot29.bin",
+    "alt_path": "/tmp/dual_hud_slot29.bin",
+    "header": "DHUD + u32 len + u32 fnv1a32"
+  },
+  "tunables": {
+    "enable_flag": "/mnt/dual_hud/dual_hud.enable",
+    "probe_flag": "DUALHUD_PROBE=1",
+    "dry_run_flag": "DUALHUD_DRY_RUN=1"
+  }
+}

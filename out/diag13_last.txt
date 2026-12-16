@@ -1,0 +1,500 @@
+libObj=0x06418000 日志区=0x07898000 模块=DAG13
+序号=865 总调用=865
+  WL_setAngle   调用=17
+  WL_dtor_full  调用=4
+  MW_dtor       调用=604
+  BuildReq      调用=120
+  BuildRes      调用=120
+
+[按控件实例汇总]（缓冲内 256 条）
+  WL_setAngle   this=0x2CCAD1D0 次数=6
+  BuildReq      this=0x0209C047 次数=2
+  BuildReq      this=0x0209C05C 次数=2
+  BuildReq      this=0x0209C0A6 次数=2
+  BuildReq      this=0x0209C118 次数=2
+  BuildReq      this=0x0209C121 次数=2
+  BuildReq      this=0x0209C130 次数=2
+  BuildReq      this=0x0209C13E 次数=2
+  BuildReq      this=0x0209C145 次数=2
+  BuildReq      this=0x0209C14B 次数=2
+  BuildRes      this=0x0209C047 次数=2
+  BuildRes      this=0x0209C05C 次数=2
+  BuildRes      this=0x0209C0A6 次数=2
+  BuildRes      this=0x0209C118 次数=2
+  BuildRes      this=0x0209C121 次数=2
+  BuildRes      this=0x0209C130 次数=2
+  BuildRes      this=0x0209C13E 次数=2
+  BuildRes      this=0x0209C145 次数=2
+  BuildRes      this=0x0209C14B 次数=2
+  WL_dtor_full  this=0x2AD740D0 次数=1
+  WL_dtor_full  this=0x2CCAD1D0 次数=1
+  MW_dtor       this=0x00095200 次数=1
+  MW_dtor       this=0x00095B58 次数=1
+  MW_dtor       this=0x000B4DD0 次数=1
+  MW_dtor       this=0x000B7078 次数=1
+  MW_dtor       this=0x000F2AE8 次数=1
+  MW_dtor       this=0x000FCDF8 次数=1
+  MW_dtor       this=0x0011E120 次数=1
+  MW_dtor       this=0x0011EAC0 次数=1
+  MW_dtor       this=0x00120910 次数=1
+  MW_dtor       this=0x0012D440 次数=1
+  MW_dtor       this=0x0012FCA8 次数=1
+  MW_dtor       this=0x0012FCE8 次数=1
+  MW_dtor       this=0x0013CDC0 次数=1
+  MW_dtor       this=0x0013D6E8 次数=1
+  MW_dtor       this=0x0013DBC0 次数=1
+  MW_dtor       this=0x00142068 次数=1
+  MW_dtor       this=0x00151300 次数=1
+  MW_dtor       this=0x00151330 次数=1
+  MW_dtor       this=0x00151D98 次数=1
+  MW_dtor       this=0x0015DAB0 次数=1
+  MW_dtor       this=0x00161978 次数=1
+  MW_dtor       this=0x0018ACD0 次数=1
+  MW_dtor       this=0x001A6140 次数=1
+  MW_dtor       this=0x001AE658 次数=1
+  MW_dtor       this=0x001B13D0 次数=1
+  MW_dtor       this=0x05B9C358 次数=1
+  MW_dtor       this=0x05BB4FF0 次数=1
+  MW_dtor       this=0x05BB56D8 次数=1
+  MW_dtor       this=0x05BB7D68 次数=1
+  MW_dtor       this=0x05BB7DA0 次数=1
+  MW_dtor       this=0x05BC7378 次数=1
+  MW_dtor       this=0x05BC78F8 次数=1
+  MW_dtor       this=0x05BC8638 次数=1
+  MW_dtor       this=0x05BE1790 次数=1
+  MW_dtor       this=0x05BE2E70 次数=1
+  MW_dtor       this=0x05BE4118 次数=1
+  MW_dtor       this=0x05BE5A88 次数=1
+  MW_dtor       this=0x05BE6648 次数=1
+  MW_dtor       this=0x05BE6820 次数=1
+  MW_dtor       this=0x1BB76570 次数=1
+  MW_dtor       this=0x1BB77070 次数=1
+  MW_dtor       this=0x1BB78348 次数=1
+  MW_dtor       this=0x1BB7D680 次数=1
+  MW_dtor       this=0x1BB82C80 次数=1
+  MW_dtor       this=0x1BB86B08 次数=1
+  MW_dtor       this=0x1BB88DA8 次数=1
+  MW_dtor       this=0x1BB8C0D0 次数=1
+  MW_dtor       this=0x1BB8FED0 次数=1
+  MW_dtor       this=0x1BB904D8 次数=1
+  MW_dtor       this=0x1BB9BE60 次数=1
+  MW_dtor       this=0x1BBBA3A0 次数=1
+  MW_dtor       this=0x1BBBB150 次数=1
+  MW_dtor       this=0x1BBBB188 次数=1
+  MW_dtor       this=0x1BBBB3A0 次数=1
+  MW_dtor       this=0x2AD47678 次数=1
+  MW_dtor       this=0x2AD5A198 次数=1
+  MW_dtor       this=0x2AD64B58 次数=1
+  MW_dtor       this=0x2AD6FFA0 次数=1
+  MW_dtor       this=0x2AD702B8 次数=1
+  MW_dtor       this=0x2AD702E8 次数=1
+  MW_dtor       this=0x2AD70448 次数=1
+  MW_dtor       this=0x2AD705E0 次数=1
+  MW_dtor       this=0x2AD707D8 次数=1
+  MW_dtor       this=0x2AD73370 次数=1
+  MW_dtor       this=0x2AD73460 次数=1
+  MW_dtor       this=0x2AD73890 次数=1
+  MW_dtor       this=0x2AD738B8 次数=1
+  MW_dtor       this=0x2AD755C8 次数=1
+  MW_dtor       this=0x2AD75868 次数=1
+  MW_dtor       this=0x2AD759C0 次数=1
+  MW_dtor       this=0x2AD76748 次数=1
+  MW_dtor       this=0x2AD76770 次数=1
+  MW_dtor       this=0x2AD76868 次数=1
+  MW_dtor       this=0x2AD79058 次数=1
+  MW_dtor       this=0x2AD79730 次数=1
+  MW_dtor       this=0x2AD7B748 次数=1
+  MW_dtor       this=0x2AD7C028 次数=1
+  MW_dtor       this=0x2AD7C078 次数=1
+  MW_dtor       this=0x2AD7C840 次数=1
+  MW_dtor       this=0x2AD7C980 次数=1
+  MW_dtor       this=0x2AD7CDA0 次数=1
+  MW_dtor       this=0x2AD81C18 次数=1
+  MW_dtor       this=0x2AD82A00 次数=1
+  MW_dtor       this=0x2AD88A80 次数=1
+  MW_dtor       this=0x2AD88B80 次数=1
+  MW_dtor       this=0x2AD8AEC0 次数=1
+  MW_dtor       this=0x2AD8F528 次数=1
+  MW_dtor       this=0x2AD904A0 次数=1
+  MW_dtor       this=0x2AD919B8 次数=1
+  MW_dtor       this=0x2AD92D38 次数=1
+  MW_dtor       this=0x2AD92EB8 次数=1
+  MW_dtor       this=0x2AD94498 次数=1
+  MW_dtor       this=0x2AD952E0 次数=1
+  MW_dtor       this=0x2AD961A8 次数=1
+  MW_dtor       this=0x2CC073F0 次数=1
+  MW_dtor       this=0x2CC16690 次数=1
+  MW_dtor       this=0x2CC18708 次数=1
+  MW_dtor       this=0x2CC1F278 次数=1
+  MW_dtor       this=0x2CC1FB30 次数=1
+  MW_dtor       this=0x2CC1FB60 次数=1
+  MW_dtor       this=0x2CC1FB88 次数=1
+  MW_dtor       this=0x2CC21F48 次数=1
+  MW_dtor       this=0x2CC22208 次数=1
+  MW_dtor       this=0x2CC3D8D8 次数=1
+  MW_dtor       this=0x2CC3D900 次数=1
+  MW_dtor       this=0x2CC5ECF8 次数=1
+  MW_dtor       this=0x2CC5EDD8 次数=1
+  MW_dtor       this=0x2CC5F0C8 次数=1
+  MW_dtor       this=0x2CC64590 次数=1
+  MW_dtor       this=0x2CC64780 次数=1
+  MW_dtor       this=0x2CC64A88 次数=1
+  MW_dtor       this=0x2CC64E58 次数=1
+  MW_dtor       this=0x2CC6A730 次数=1
+  MW_dtor       this=0x2CC6A7A0 次数=1
+  MW_dtor       this=0x2CC6AC50 次数=1
+  MW_dtor       this=0x2CC6B090 次数=1
+  MW_dtor       this=0x2CC6D1C0 次数=1
+  MW_dtor       this=0x2CC6EE98 次数=1
+  MW_dtor       this=0x2CC6EEE8 次数=1
+  MW_dtor       this=0x2CC6EF98 次数=1
+  MW_dtor       this=0x2CC6EFE0 次数=1
+  MW_dtor       this=0x2CC6F210 次数=1
+  MW_dtor       this=0x2CC71DB0 次数=1
+  MW_dtor       this=0x2CC76650 次数=1
+  MW_dtor       this=0x2CC77080 次数=1
+  MW_dtor       this=0x2CC77730 次数=1
+  MW_dtor       this=0x2CC77758 次数=1
+  MW_dtor       this=0x2CC77830 次数=1
+  MW_dtor       this=0x2CC77858 次数=1
+  MW_dtor       this=0x2CC781E0 次数=1
+  MW_dtor       this=0x2CC78208 次数=1
+  MW_dtor       this=0x2CC78230 次数=1
+  MW_dtor       this=0x2CC7ACA0 次数=1
+  MW_dtor       this=0x2CC7ACC8 次数=1
+  MW_dtor       this=0x2CC8CEF0 次数=1
+  MW_dtor       this=0x2CC99F28 次数=1
+  MW_dtor       this=0x2CC9A3B8 次数=1
+  MW_dtor       this=0x2CC9C598 次数=1
+  MW_dtor       this=0x2CC9C758 次数=1
+  MW_dtor       this=0x2CCA90C8 次数=1
+  MW_dtor       this=0x2CCA91D0 次数=1
+  MW_dtor       this=0x2CCA9218 次数=1
+  MW_dtor       this=0x2CCA9400 次数=1
+  MW_dtor       this=0x2CCA95C0 次数=1
+  MW_dtor       this=0x2CCA96B8 次数=1
+  MW_dtor       this=0x2CCAADE8 次数=1
+  MW_dtor       this=0x2CCAC438 次数=1
+  MW_dtor       this=0x2CCAC4B8 次数=1
+  MW_dtor       this=0x2CCAC4E0 次数=1
+  MW_dtor       this=0x2CCAC950 次数=1
+  MW_dtor       this=0x2CCAC978 次数=1
+  MW_dtor       this=0x2CCAD170 次数=1
+  MW_dtor       this=0x2CCAE6C8 次数=1
+  MW_dtor       this=0x2CCAE6F0 次数=1
+  MW_dtor       this=0x2CCAE890 次数=1
+  MW_dtor       this=0x2CCAE908 次数=1
+  MW_dtor       this=0x2CCAECD8 次数=1
+  MW_dtor       this=0x2CCAED00 次数=1
+  MW_dtor       this=0x2CCAF758 次数=1
+  MW_dtor       this=0x2CCAFC80 次数=1
+  MW_dtor       this=0x2CCB5400 次数=1
+  MW_dtor       this=0x2CCCEA00 次数=1
+  MW_dtor       this=0x2CCD2718 次数=1
+  MW_dtor       this=0x2CCD2788 次数=1
+  MW_dtor       this=0x2CCD3618 次数=1
+  MW_dtor       this=0x2CCD39E8 次数=1
+  MW_dtor       this=0x2CCD3A10 次数=1
+  MW_dtor       this=0x2CCD4328 次数=1
+  MW_dtor       this=0x2CCD5860 次数=1
+  MW_dtor       this=0x2CCD66D0 次数=1
+  MW_dtor       this=0x2CCD7980 次数=1
+  MW_dtor       this=0x2CCD8728 次数=1
+  MW_dtor       this=0x2CCD8C30 次数=1
+  MW_dtor       this=0x2CCDAC40 次数=1
+  MW_dtor       this=0x2CCDB4B8 次数=1
+  MW_dtor       this=0x2CCDB4E0 次数=1
+  MW_dtor       this=0x2CCDC5C8 次数=1
+  MW_dtor       this=0x2CCDD7B8 次数=1
+  MW_dtor       this=0x2CCDE100 次数=1
+  MW_dtor       this=0x2CCDE9D8 次数=1
+  MW_dtor       this=0x2CCDEA28 次数=1
+  MW_dtor       this=0x2CCDEE10 次数=1
+  MW_dtor       this=0x2CCE3C70 次数=1
+  MW_dtor       this=0x2CCE4A58 次数=1
+  MW_dtor       this=0x2CCE5240 次数=1
+  MW_dtor       this=0x2CCE6C30 次数=1
+  MW_dtor       this=0x2CCEB298 次数=1
+  MW_dtor       this=0x2CCEC168 次数=1
+  MW_dtor       this=0x2CCED720 次数=1
+  MW_dtor       this=0x2CCEEAA0 次数=1
+  MW_dtor       this=0x2CCEEC20 次数=1
+  MW_dtor       this=0x2CCF0200 次数=1
+  MW_dtor       this=0x2CCF0FE8 次数=1
+  MW_dtor       this=0x2CCF1ED0 次数=1
+  BuildReq      this=0x02008026 次数=1
+  BuildReq      this=0x0209C004 次数=1
+  BuildReq      this=0x0209C071 次数=1
+  BuildReq      this=0x0209C0B1 次数=1
+  BuildReq      this=0x0209C123 次数=1
+  BuildReq      this=0x0209C127 次数=1
+  BuildReq      this=0x0209C128 次数=1
+  BuildReq      this=0x0209C13B 次数=1
+  BuildReq      this=0x0209C13C 次数=1
+  BuildRes      this=0x02008026 次数=1
+  BuildRes      this=0x0209C004 次数=1
+  BuildRes      this=0x0209C071 次数=1
+  BuildRes      this=0x0209C0B1 次数=1
+  BuildRes      this=0x0209C123 次数=1
+  BuildRes      this=0x0209C127 次数=1
+  BuildRes      this=0x0209C128 次数=1
+  BuildRes      this=0x0209C13B 次数=1
+  BuildRes      this=0x0209C13C 次数=1
+
+[最近 256 条]
+  BuildReq     req=0x0209C0A6 r5=0x2CCA9640 caller=0x06A06ED1
+  BuildRes     found=0x0209C0A6 req=0x0209C0A6 caller=0x06A06ED1
+  BuildReq     req=0x0209C121 r5=0x2CC5F0F0 caller=0x06A06ED1
+  BuildRes     found=0x0209C121 req=0x0209C121 caller=0x06A06ED1
+  BuildReq     req=0x0209C14B r5=0x05BE2E50 caller=0x06A06ED1
+  BuildRes     found=0x0209C14B req=0x0209C14B caller=0x06A06ED1
+  BuildReq     req=0x0209C047 r5=0x2CCAED58 caller=0x06A06ED1
+  BuildRes     found=0x0209C047 req=0x0209C047 caller=0x06A06ED1
+  BuildReq     req=0x0209C130 r5=0x2CC64F58 caller=0x06A06ED1
+  BuildRes     found=0x0209C130 req=0x0209C130 caller=0x06A06ED1
+  BuildReq     req=0x0209C118 r5=0x2CC6B110 caller=0x06A06ED1
+  BuildRes     found=0x0209C118 req=0x0209C118 caller=0x06A06ED1
+  BuildReq     req=0x0209C13B r5=0x2CC770E0 caller=0x06A06ED1
+  BuildRes     found=0x0209C13B req=0x0209C13B caller=0x06A06ED1
+  BuildReq     req=0x0209C13E r5=0x2CC5F128 caller=0x06A06ED1
+  BuildRes     found=0x0209C13E req=0x0209C13E caller=0x06A06ED1
+  BuildReq     req=0x0209C05C r5=0x2CC78260 caller=0x06A06ED1
+  BuildRes     found=0x0209C05C req=0x0209C05C caller=0x06A06ED1
+  BuildReq     req=0x0209C145 r5=0x2CC9ABC8 caller=0x06A06ED1
+  BuildRes     found=0x0209C145 req=0x0209C145 caller=0x06A06ED1
+  MW_dtor      this=0x2AD88B80 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD79730 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x000B7078 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00142068 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x000FCDF8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x000B4DD0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0011EAC0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0013DBC0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00151330 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB9BE60 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB78348 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD919B8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0012D440 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD81C18 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BB56D8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BC8638 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC1F278 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BBBB188 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0015DAB0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00151D98 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00095200 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0013D6E8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD7B748 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BE5A88 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD94498 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD92EB8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD82A00 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD7C840 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD7C028 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD7CDA0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x001AE658 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0011E120 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00161978 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x000F2AE8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0012FCE8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0012FCA8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00095B58 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BE6820 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BB7D68 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC21F48 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BE1790 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BB7DA0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BE4118 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC18708 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BC78F8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BE6648 lr=0x06A054F5 ret=0x06A05503
+  WL_dtor_full this=0x2AD740D0 lr=0x06A0007F ret=0x06A028F7
+  MW_dtor      this=0x2AD738B8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD73890 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD73460 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD702B8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB8C0D0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB8FED0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD705E0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD64B58 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BBBB3A0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB88DA8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB82C80 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD73370 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD70448 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD6FFA0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB77070 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD47678 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB7D680 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD5A198 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD707D8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD702E8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB86B08 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BBBA3A0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB76570 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BBBB150 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x1BB904D8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD92D38 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD8F528 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD88A80 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD7C980 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00151300 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x001A6140 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD8AEC0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD7C078 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x00120910 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0013CDC0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD904A0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05B9C358 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD76770 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x0018ACD0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD755C8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD759C0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD75868 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD76748 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD76868 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x001B13D0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD79058 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD961A8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2AD952E0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC22208 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC073F0 lr=0x06A054F5 ret=0x06A05503
+  WL_setAngle  this=0x2CCAD1D0 r1=90 r2=-33 lr=0x1737DC95
+  WL_setAngle  this=0x2CCAD1D0 r1=90 r2=-34 lr=0x1737DC95
+  WL_setAngle  this=0x2CCAD1D0 r1=90 r2=-34 lr=0x1737DC95
+  WL_setAngle  this=0x2CCAD1D0 r1=90 r2=-34 lr=0x1737DC95
+  WL_setAngle  this=0x2CCAD1D0 r1=90 r2=-34 lr=0x1737DC95
+  WL_setAngle  this=0x2CCAD1D0 r1=90 r2=-33 lr=0x1737DC95
+  BuildReq     req=0x02008026 r5=0x000F2878 caller=0x06A06ED1
+  BuildRes     found=0x02008026 req=0x02008026 caller=0x06A06ED1
+  BuildReq     req=0x0209C0B1 r5=0x000951C8 caller=0x06A06ED1
+  BuildRes     found=0x0209C0B1 req=0x0209C0B1 caller=0x06A06ED1
+  BuildReq     req=0x0209C123 r5=0x000D3C90 caller=0x06A06ED1
+  BuildRes     found=0x0209C123 req=0x0209C123 caller=0x06A06ED1
+  BuildReq     req=0x0209C004 r5=0x0011DCD0 caller=0x06A06ED1
+  BuildRes     found=0x0209C004 req=0x0209C004 caller=0x06A06ED1
+  BuildReq     req=0x0209C071 r5=0x000B4A28 caller=0x06A06ED1
+  BuildRes     found=0x0209C071 req=0x0209C071 caller=0x06A06ED1
+  BuildReq     req=0x0209C0A6 r5=0x0011BCE8 caller=0x06A06ED1
+  BuildRes     found=0x0209C0A6 req=0x0209C0A6 caller=0x06A06ED1
+  BuildReq     req=0x0209C121 r5=0x000FD350 caller=0x06A06ED1
+  BuildRes     found=0x0209C121 req=0x0209C121 caller=0x06A06ED1
+  BuildReq     req=0x0209C127 r5=0x000F2848 caller=0x06A06ED1
+  BuildRes     found=0x0209C127 req=0x0209C127 caller=0x06A06ED1
+  BuildReq     req=0x0209C128 r5=0x00152738 caller=0x06A06ED1
+  BuildRes     found=0x0209C128 req=0x0209C128 caller=0x06A06ED1
+  BuildReq     req=0x0209C047 r5=0x000B1770 caller=0x06A06ED1
+  BuildRes     found=0x0209C047 req=0x0209C047 caller=0x06A06ED1
+  BuildReq     req=0x0209C130 r5=0x00097778 caller=0x06A06ED1
+  BuildRes     found=0x0209C130 req=0x0209C130 caller=0x06A06ED1
+  BuildReq     req=0x0209C118 r5=0x000B17B0 caller=0x06A06ED1
+  BuildRes     found=0x0209C118 req=0x0209C118 caller=0x06A06ED1
+  BuildReq     req=0x0209C13C r5=0x000F6F08 caller=0x06A06ED1
+  BuildRes     found=0x0209C13C req=0x0209C13C caller=0x06A06ED1
+  BuildReq     req=0x0209C14B r5=0x000B0060 caller=0x06A06ED1
+  BuildRes     found=0x0209C14B req=0x0209C14B caller=0x06A06ED1
+  BuildReq     req=0x0209C13E r5=0x000F9238 caller=0x06A06ED1
+  BuildRes     found=0x0209C13E req=0x0209C13E caller=0x06A06ED1
+  BuildReq     req=0x0209C05C r5=0x000AF650 caller=0x06A06ED1
+  BuildRes     found=0x0209C05C req=0x0209C05C caller=0x06A06ED1
+  BuildReq     req=0x0209C145 r5=0x001A1280 caller=0x06A06ED1
+  BuildRes     found=0x0209C145 req=0x0209C145 caller=0x06A06ED1
+  MW_dtor      this=0x2CCE4A58 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDC5C8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6EEE8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6D1C0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6EFE0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6EF98 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6AC50 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6A730 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC5F0C8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BC7378 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCED720 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6B090 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCE3C70 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC64E58 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6A7A0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC64590 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC64A88 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC3D8D8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC77858 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC77830 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC77080 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC76650 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6F210 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC71DB0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC6EE98 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDD7B8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC64780 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCF0200 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCEEC20 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCE5240 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDEE10 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDE9D8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD3618 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDB4E0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD5860 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD7980 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD4328 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD8728 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDB4B8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDAC40 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD66D0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD8C30 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD3A10 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD39E8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAE908 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BE2E70 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAFC80 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAF758 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAE6F0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAED00 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAECD8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAD170 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAE6C8 lr=0x06A054F5 ret=0x06A05503
+  WL_dtor_full this=0x2CCAD1D0 lr=0x06A0007F ret=0x06A028F7
+  MW_dtor      this=0x2CCAC978 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAC950 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCA95C0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCA91D0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC9A3B8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC1FB30 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCA9400 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCCEA00 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC9C598 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x05BB4FF0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC8CEF0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAC438 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAADE8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCA90C8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCB5400 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC16690 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC1FB88 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC9C758 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCA96B8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCA9218 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC5EDD8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC5ECF8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC1FB60 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC3D900 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC99F28 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCEEAA0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCEB298 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDEA28 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC7ACC8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC7ACA0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCE6C30 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCDE100 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD2788 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCD2718 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCEC168 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAE890 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC77758 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC78230 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC78208 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC781E0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CC77730 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCF1ED0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCF0FE8 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAC4E0 lr=0x06A054F5 ret=0x06A05503
+  MW_dtor      this=0x2CCAC4B8 lr=0x06A054F5 ret=0x06A05503

@@ -1,0 +1,6 @@
+# 本地固件二进制不入库（自行解包到 fw/）
+fw/
+backups/
+_tmp_*.py
+__pycache__/
+*.pyc

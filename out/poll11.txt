@@ -1,0 +1,12 @@
+start idx=588 total=588 magic=31474144
+   2.2s total=608 cast=350 setA=0 feed=139 wrap=119 dtor=0 dfull=0
+  12.9s total=830 cast=460 setA=6 feed=191 wrap=171 dtor=0 dfull=2
+  23.4s total=1062 cast=576 setA=6 feed=249 wrap=229 dtor=0 dfull=2
+  33.9s total=1302 cast=696 setA=6 feed=309 wrap=289 dtor=0 dfull=2
+  56.1s total=1686 cast=888 setA=6 feed=405 wrap=385 dtor=0 dfull=2
+  67.8s total=1918 cast=1004 setA=6 feed=463 wrap=443 dtor=0 dfull=2
+  78.2s total=2126 cast=1108 setA=6 feed=515 wrap=495 dtor=0 dfull=2
+  88.8s total=2302 cast=1196 setA=6 feed=559 wrap=539 dtor=0 dfull=2
+  99.1s total=2478 cast=1284 setA=6 feed=603 wrap=583 dtor=0 dfull=2
+ 109.5s total=2670 cast=1380 setA=6 feed=651 wrap=631 dtor=0 dfull=2
+poll end

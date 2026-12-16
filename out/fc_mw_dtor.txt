@@ -1,0 +1,5 @@
+=== ARM 模式看 0x5EA8DC 附近（判断是否 PLT 桩）===
+
+=== Thumb 扫描 .text，找 bl/b.w 目标 == 0x5EA8DC 或 0x5EA8DD ===
+命中 1 处
+  0x5EA916  bl

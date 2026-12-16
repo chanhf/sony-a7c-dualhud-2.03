@@ -1,0 +1,8 @@
+call 0x1b5ff4  cmp4 0x1b5ff8  ViewFtpSettingTransferToInstance+0x24bea   -> bne #0x1b6008
+call 0x1b6024  cmp4 0x1b6028  ViewFtpSettingTransferToInstance+0x24c1a   -> bne #0x1b6036
+call 0x2016ae  cmp4 0x2016b2  ViewPanoramaStlToInstance+0x2986   -> beq #0x2016ba
+call 0x2016e2  cmp4 0x2016e6  ViewPanoramaStlToInstance+0x29ba   -> bne #0x2016f4
+call 0x27f476  cmp4 0x27f47a  ViewStlrecToInstance+0x39a2   -> beq #0x27f4cc
+call 0x27f486  cmp4 0x27f48a  ViewStlrecToInstance+0x39b2   -> beq #0x27f4cc
+call 0x27f4b0  cmp4 0x27f4b4  ViewStlrecToInstance+0x39dc   -> beq #0x27f4cc
+call 0x27f4c0  cmp4 0x27f4c4  ViewStlrecToInstance+0x39ec   -> beq #0x27f4cc

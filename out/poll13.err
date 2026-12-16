@@ -1,0 +1,8 @@
+Traceback (most recent call last):
+  File "D:\fw203\level_histo\a7c-dualhud\tools\poll13.py", line 97, in <module>
+    idx, total, c, magic = read_hdr()
+                           ~~~~~~~~^^
+  File "D:\fw203\level_histo\a7c-dualhud\tools\poll13.py", line 33, in read_hdr
+    idx, total = struct.unpack_from("<2I", h, 0)
+                 ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+struct.error: unpack_from requires a buffer of at least 8 bytes for unpacking 8 bytes at offset 0 (actual buffer size is 0)
