@@ -130,6 +130,8 @@ a7c-dualhud/
 └─ deploy/                部署辅助
 ```
 
+> 另有独立工具包 **`modkit/`**（SMOD v2 模块制作套件：`mt2mod.py` payload→模块转换器、`check_mod.py` 校验器、`selftest.py` 回归、`AGENTS.md` 给 AI 的自修/自建说明、`spec.json` 容器规格）。见 `modkit/README.md`。
+
 ## 六、构建与自检
 
 需要：`fw/` 下放自己解包的 FW 2.03 三件（`libObj.so`、`viewUnified2.so`、`viewStlrec.uxc`）；
