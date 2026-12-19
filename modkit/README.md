@@ -14,6 +14,7 @@
 | `spec.json` | 机器可读的 SMOD v2 容器规格 + 常量 + bug 台账 |
 | `selftest.py` | 回归自测：重建 MenuTouch 基线并校验（工具改动后必跑） |
 | `example_menu_touch.cmd` | 现成可跑的 MenuTouch v156 转换命令（当前基线 2172 B / `0c13cfe5…`，1 条 max-gap 提示） |
+| `used_addrs.json` | **地址台账**：各模块占用的 hook 区间（库名+库内偏移）。出包自动记录，下次转换自动查重，冲突拒绝；`--book-list` 查看，`--book-import X.mod` 收录旧包，`--no-book` 跳过 |
 
 Python 环境（capstone 5.0.7 已装）：
 

@@ -1,0 +1,352 @@
+{
+ "version": 1,
+ "modules": [
+  {
+   "name": "Menu Touch Full",
+   "sha256": "0c13cfe5b12fe6c0f4ba9714d7b1f7dfe85e962b811c398a1c8efa0106e3eb2e",
+   "size": 2172,
+   "file": "D:\\fw203\\modkit\\_out\\MenuTouchFull.mod",
+   "date": "2026-12-19 23:23:07",
+   "flags": 4,
+   "hooks": [
+    {
+     "lib": "libObj.so",
+     "off": 6390736,
+     "size": 12,
+     "link": 103908304,
+     "what": "hook0"
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6391068,
+     "size": 16,
+     "link": 103908636,
+     "what": "hook1"
+    }
+   ]
+  },
+  {
+   "name": "水平仪同显",
+   "sha256": "efd7ad82927ce6859781acc556877441a461e91822f750b7bd19144274d35812",
+   "size": 4004,
+   "file": "D:\\fw203\\level_histo\\a7c-dualhud\\build\\DualHud203.mod",
+   "date": "2026-12-19 23:23:07",
+   "flags": 12,
+   "hooks": [
+    {
+     "lib": "libObj.so",
+     "off": 6199194,
+     "size": 12,
+     "link": 103716762,
+     "what": "hook0"
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 8671400,
+     "size": 8,
+     "link": 367177896,
+     "what": "hook1"
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 8670952,
+     "size": 8,
+     "link": 367177448,
+     "what": "hook2"
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 2378876,
+     "size": 10,
+     "link": 360885372,
+     "what": "hook3"
+    }
+   ]
+  },
+  {
+   "name": "Aspect Crop",
+   "sha256": "86f51ed690548096df700a1e296ac82b3cac870056ccff7fc4700c87f04d11ba",
+   "size": 24336,
+   "file": "C:\\Users\\ccchf\\WorkBuddy\\2026-12-14-00-37-53\\a7c-adapter\\output\\v0.5.0-fw203-sc001-validated\\sd_card_files\\mods\\AspectCrop.mod",
+   "date": "2026-12-19 23:23:07",
+   "flags": 20,
+   "hooks": [
+    {
+     "lib": "libObj.so",
+     "off": 1172484,
+     "size": 12,
+     "link": 98690052,
+     "what": "hook0"
+    }
+   ]
+  },
+  {
+   "name": "Look Picker",
+   "sha256": "50b5210f9f3d10c61a5c071681f0bf4c2013eb8969ac75672804d1a1d886efa3",
+   "size": 63044,
+   "file": "C:\\Users\\ccchf\\WorkBuddy\\2026-12-14-00-37-53\\a7c-adapter\\output\\v0.5.0-fw203-sc001-validated\\sd_card_files\\mods\\LookPicker.mod",
+   "date": "2026-12-19 23:23:07",
+   "flags": 20,
+   "hooks": [
+    {
+     "lib": "libObj.so",
+     "off": 9050260,
+     "size": 12,
+     "link": 106567828,
+     "what": "hook0"
+    }
+   ]
+  },
+  {
+   "name": "Menu Touch Full 官方",
+   "sha256": "02dafd3f9c05d4cf32ea72f1261e6a5fc542fbbbcf1b9611cfca1642f23bff19",
+   "size": 5104,
+   "file": "C:\\Users\\ccchf\\WorkBuddy\\2026-12-14-00-37-53\\a7c-adapter\\output\\v0.5.0-fw203-sc001-validated\\sd_card_files\\mods\\MenuTouchFull.mod",
+   "date": "2026-12-19 23:23:07",
+   "flags": 4,
+   "hooks": [
+    {
+     "lib": "libObj.so",
+     "off": 6389824,
+     "size": 12,
+     "link": 103907392,
+     "what": "hook0"
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6390092,
+     "size": 12,
+     "link": 103907660,
+     "what": "hook1"
+    }
+   ]
+  },
+  {
+   "name": "屏幕校色",
+   "sha256": "a0ba0775114c5fb183d748015bf546b7361d10b8ea8a3b1d4766e44e003534e6",
+   "size": 14056,
+   "file": "C:\\Users\\ccchf\\WorkBuddy\\2026-12-14-00-37-53\\a7c-adapter\\output\\v0.5.0-fw203-sc001-validated\\sd_card_files\\mods\\ScreenCal.mod",
+   "date": "2026-12-19 23:23:07",
+   "flags": 20,
+   "hooks": [
+    {
+     "lib": "libObj.so",
+     "off": 9050290,
+     "size": 10,
+     "link": 106567858,
+     "what": "hook0"
+    }
+   ]
+  },
+  {
+   "name": "快门音效",
+   "sha256": "5d1c7eac295e466ef1579fff37f746b9f7e02496a1c033cd2805c94df11d270b",
+   "size": 13732,
+   "file": "C:\\Users\\ccchf\\WorkBuddy\\2026-12-14-00-37-53\\a7c-adapter\\output\\v0.5.0-fw203-sc001-validated\\sd_card_files\\mods\\ShutterSound.mod",
+   "date": "2026-12-19 23:23:07",
+   "flags": 20,
+   "hooks": []
+  },
+  {
+   "name": "回放焦点显示",
+   "sha256": "4324b89ced1de6fd2d4f5dd2640e66ac63fee0b308b717fbc1e9679782a4d363",
+   "size": 9676,
+   "file": "D:\\fw203\\playback_focus\\a7c-playback-focus\\build\\回放焦点显示.mod",
+   "date": "2026-12-19 23:45:46",
+   "maps": "maps_live35.txt",
+   "flags": 12,
+   "hooks": [
+    {
+     "lib": "libInfraFsys.so",
+     "off": 102536,
+     "size": 12,
+     "rt": 78708872,
+     "link": 78708872,
+     "what": "hook0"
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6390964,
+     "size": 8,
+     "rt": 111453364,
+     "link": 111453364,
+     "what": "hook1"
+    }
+   ],
+   "refs": [
+    {
+     "lib": "libInfraFsys.so",
+     "off": 102549
+    },
+    {
+     "lib": "libObj.so",
+     "off": 1363759
+    },
+    {
+     "lib": "libObj.so",
+     "off": 1384785
+    },
+    {
+     "lib": "libObj.so",
+     "off": 1385985
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6359149
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6365941
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6365953
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6371153
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6371329
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6371489
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6372175
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6372637
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6373119
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6378531
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6378573
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6385701
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6386237
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6390693
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6390973
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6442517
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6442741
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6452777
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6473963
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6474825
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6540285
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6558093
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6835877
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6835893
+    },
+    {
+     "lib": "libObj.so",
+     "off": 6836175
+    },
+    {
+     "lib": "libObj.so",
+     "off": 8759173
+    },
+    {
+     "lib": "libObj.so",
+     "off": 8759643
+    },
+    {
+     "lib": "libObj.so",
+     "off": 8773435
+    },
+    {
+     "lib": "libObj.so",
+     "off": 8773533
+    },
+    {
+     "lib": "libObj.so",
+     "off": 21316936
+    },
+    {
+     "lib": "libObj.so",
+     "off": 21317148
+    },
+    {
+     "lib": "libObj.so",
+     "off": 21317288
+    },
+    {
+     "lib": "libObj.so",
+     "off": 21317320
+    },
+    {
+     "lib": "libdig_level.so",
+     "off": 58312
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 4721033
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 4856831
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 4867997
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 5626245
+    },
+    {
+     "lib": "viewUnified2.so",
+     "off": 5626829
+    }
+   ]
+  }
+ ]
+}

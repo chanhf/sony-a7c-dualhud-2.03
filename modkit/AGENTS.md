@@ -17,6 +17,7 @@
 | `modkit/check_mod.py` | 独立校验/摘要器（纯标准库） | 否（它是裁判，不是选手） |
 | `modkit/spec.json` | SMOD v2 容器机器可读规格 + 常量 + bug 台账 | 否 |
 | `modkit/selftest.py` | 回归自测：复现 MenuTouch 基线并校验 | 否 |
+| `modkit/used_addrs.json` | 地址台账：各模块占用的 hook 区间（lib+off），出包自动记录、下次转换自动查冲突（`--book-list`/`--book-import`/`--no-book`） | 自动维护，别手改 |
 | `modkit/MT2MOD.md` | 人读详细手册 | 可补充（追加踩坑记录） |
 | `modkit/README.md` | 一页速查 | 可补充 |
 | `tools/build_dualhud203_mod.py` | **从零构建**路线参考实现（手写 code + 2896 B 载荷） | 复制一份到工作目录再改，别改原件 |

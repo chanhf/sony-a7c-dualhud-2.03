@@ -57,8 +57,10 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import json
 import struct
 import sys
+import time
 from pathlib import Path
 
 try:
@@ -137,7 +139,7 @@ def read_smod(path: Path) -> dict:
     d = path.read_bytes()
     if len(d) < SMOD_HEADER:
         raise ValueError(f"{path.name}: 文件过短")
-    magic, _ver, flags, _name, code_size = struct.unpack_from("<III32sI", d, 0)
+    magic, _ver, flags, name_raw, code_size = struct.unpack_from("<III32sI", d, 0)
     if magic != SMOD_MAGIC:
         raise ValueError(f"{path.name}: 不是 SMOD 模块（magic=0x{magic:08X}）")
     hook_count = struct.unpack_from("<I", d, 0x40)[0]
@@ -160,20 +162,134 @@ def read_smod(path: Path) -> dict:
                 lo, hi, nm = struct.unpack_from("<II24s", d, q)
                 libs[nm.rstrip(b"\0").decode(errors="replace")] = (lo, hi)
     good_fixup = hooks and hooks[0]["fixup"] not in (0, 0xFF)
-    return {"flags": flags, "hooks": hooks, "libs": libs,
+    return {"name": name_raw.split(b"\0", 1)[0].decode("utf-8", "replace"),
+            "flags": flags, "hooks": hooks, "libs": libs,
             "fixup": hooks[0]["fixup"] if good_fixup else DEFAULT_FIXUP,
             "jump_template": (hooks[0]["template"][:hooks[0]["fixup"]].hex()
                               if good_fixup else DEFAULT_JUMP_TPL)}
 
 
+# ============================================================ 地址台账（占用记录）
+# 目的：模块 A 用 --hook 改写了 库名+库内偏移 处的若干字节 = 占了这块内存。
+# 后面再转换模块 B 时，先查台账：B 的 hook 区间若与 A 已占区间相交 → 直接拒绝，
+# 免得两个常驻模块改写同一段代码/数据互相打架（或 B 把 A 的跳板盖掉）。
+# 主键是 (库名, 库内偏移, 长度)——跟每次开机的 ASLR 基址无关；rt 只作当次会话参考。
+BOOK_DEFAULT = Path(__file__).resolve().parent / "used_addrs.json"
+
+
+def book_load(path: Path) -> dict:
+    if not path.is_file():
+        return {"version": 1, "modules": []}
+    try:
+        j = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as exc:
+        sys.exit(f"[停止] 地址台账 {path} 读取/解析失败：{exc}")
+    if not isinstance(j, dict) or not isinstance(j.get("modules"), list):
+        sys.exit(f"[停止] 地址台账 {path} 结构不对（应为 {{\"version\":1,\"modules\":[...]}}）")
+    return j
+
+
+def book_save(path: Path, book: dict) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix + ".tmp")
+    tmp.write_text(json.dumps(book, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+    tmp.replace(path)
+
+
+def book_put(book: dict, entry: dict) -> str:
+    """同名模块覆盖旧条目（同一模块的新版本，旧占用随之作废）→ new / 更新 / unchanged。"""
+    mods = book["modules"]
+    for i, m in enumerate(mods):
+        if m.get("name") == entry.get("name"):
+            if m.get("sha256") == entry.get("sha256"):
+                return "unchanged"
+            mods[i] = entry
+            return "更新"
+    mods.append(entry)
+    return "new"
+
+
+def book_conflicts(book: dict, name: str, hooks: list[dict]) -> list[tuple]:
+    """新模块 hook 占用区间 [off, off+size) 是否与台账里其它模块的占用区间相交。"""
+    out = []
+    for m in book.get("modules", []):
+        if m.get("name") == name:
+            continue
+        for oh in m.get("hooks", []):
+            for h in hooks:
+                if (oh.get("lib") == h["lib"]
+                        and oh.get("off", 0) < h["off"] + h["size"]
+                        and h["off"] < oh.get("off", 0) + oh.get("size", 0)):
+                    out.append((m.get("name", "?"), oh, h))
+    return out
+
+
+def book_entry_from_mod(path: Path, name: str | None = None) -> dict:
+    """已有 .mod → 台账条目（hook target 是链接地址，按 RLC1 声明区间换成 库+偏移）。"""
+    raw = path.read_bytes()
+    r = read_smod(path)
+    hs = []
+    for i, h in enumerate(r["hooks"]):
+        tgt = h["target"]
+        for ln, (lo, hi) in r["libs"].items():
+            if lo <= tgt < hi:
+                hs.append({"lib": ln, "off": tgt - lo, "size": h["patch_size"],
+                           "link": tgt, "what": f"hook{i}"})
+                break
+    return {"name": name or r["name"] or path.stem,
+            "sha256": hashlib.sha256(raw).hexdigest(), "size": len(raw),
+            "file": str(path), "date": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "flags": r["flags"], "hooks": hs}
+
+
+def book_print(book: dict, path: Path) -> None:
+    mods = book.get("modules", [])
+    print(f"地址台账 {path}：{len(mods)} 个模块")
+    for m in mods:
+        print(f"  [{m.get('name', '?')}]  sha {str(m.get('sha256', ''))[:12]}  "
+              f"{m.get('size', '?')} B  {m.get('date', '')}")
+        for h in m.get("hooks", []):
+            rt = h.get("rt")
+            extra = f"  运行时 0x{rt:08X}" if isinstance(rt, int) else ""
+            print(f"    {h.get('what', 'hook')}: {h.get('lib')}+0x{h.get('off', 0):X} "
+                  f"..0x{h.get('off', 0) + h.get('size', 0):X}（{h.get('size', 0)} B）{extra}")
+        if m.get("refs"):
+            print(f"    refs: {len(m['refs'])} 处引用")
+
+
 # ===================================================================== 扫描
-def disasm_map(code: bytes):
-    """返回 ({地址: 指令}, [(起始, 结束)])，后者用于判定哪些字节是指令。"""
-    ins = list(MD.disasm(code, 0))
+def seg_split(code_len: int, data_ranges=None):
+    """把 [0, code_len) 按 --data 显式数据区切成若干代码段 [(lo, hi), ...]。
+    数据区（.rodata 字符串表 / .data 指针表 / literal pool 落点等）按不透明
+    字节对待：不参与线性反汇编，边界/覆盖检查分段进行。"""
+    cur, segs = 0, []
+    for a, b in sorted(data_ranges or []):
+        a, b = max(0, min(a, code_len)), max(0, min(b, code_len))
+        if a > cur:
+            segs.append((cur, a))
+        cur = max(cur, b)
+    if cur < code_len:
+        segs.append((cur, code_len))
+    return segs
+
+
+def disasm_map(code: bytes, data_ranges=None):
+    """返回 ({地址: 指令}, [(起始, 结束)])，后者用于判定哪些字节是指令。
+    给了 data_ranges 时只反汇编代码段（地址仍是全 payload 偏移）。"""
+    ins = []
+    for lo, hi in seg_split(len(code), data_ranges):
+        ins.extend(MD.disasm(code[lo:hi], lo))
     return {i.address: i for i in ins}, [(i.address, i.address + i.size) for i in ins]
 
 
-def scan_movwt(code: bytes, max_gap: int = 6):
+def disasm_movwt_list(code: bytes, data_ranges=None):
+    out = []
+    for lo, hi in seg_split(len(code), data_ranges):
+        out.extend(MDX.disasm(code[lo:hi], lo))
+    return out
+
+
+def scan_movwt(code: bytes, max_gap: int = 6, data_ranges=None):
     """A 类：movw[+最多 max_gap 条不改写同寄存器]+movt → 32 位常量。
 
     返回 ([(addr, reg, value, gap)], [孤儿 movw])。比「必须紧邻」宽松，
@@ -181,7 +297,7 @@ def scan_movwt(code: bytes, max_gap: int = 6):
     孤儿项为 (addr, reg, lo16, later_movt)：later_movt 表示后续仍出现同寄存器
     的 movt —— 那才可能是被指令隔断、漏掉的真地址拼接。
     """
-    ins = list(MDX.disasm(code, 0))
+    ins = disasm_movwt_list(code, data_ranges)
     found, orphans = [], []
     for i, a in enumerate(ins):
         if a.mnemonic != "movw" or "#" not in a.op_str:
@@ -211,10 +327,10 @@ def scan_movwt(code: bytes, max_gap: int = 6):
     return found, orphans
 
 
-def scan_adr(code: bytes):
+def scan_adr(code: bytes, data_ranges=None):
     """C 类：adr 目标（PC 相对，本身不需重定位）。"""
     out = []
-    for ins in MD.disasm(code, 0):
+    for ins in disasm_movwt_list(code, data_ranges):
         if ins.mnemonic != "adr":
             continue
         try:
@@ -298,8 +414,8 @@ def main(argv=None):
         description="RAM 注入式 payload → SMOD 模块（通用转换器）",
         formatter_class=argparse.RawDescriptionHelpFormatter,
         epilog="详细说明见 MT2MOD.md")
-    ap.add_argument("--payload", required=True, type=Path, help="原始 payload .bin")
-    ap.add_argument("--maps", required=True, type=Path,
+    ap.add_argument("--payload", type=Path, help="原始 payload .bin")
+    ap.add_argument("--maps", type=Path,
                     help="payload 构建那次会话的 /proc/<pid>/maps 快照")
     ap.add_argument("--hook", action="append", default=[],
                     help="运行时地址:patch字节数:入口code偏移（可重复，顺序即 hook 序号）")
@@ -346,11 +462,51 @@ def main(argv=None):
     ap.add_argument("--report", type=Path, default=None, help="输出 markdown 移植报告")
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--dry", action="store_true", help="只分析，不生成")
+    ap.add_argument("--addr-book", type=Path, default=None,
+                    help="地址台账 json 路径（默认 modkit\\used_addrs.json）。"
+                         "每次成功出包会把本模块占用的 hook 区间记进去；"
+                         "转换前先查台账，与已有模块的占用区间相交 → 严格模式拒绝")
+    ap.add_argument("--no-book", action="store_true",
+                    help="不读不写地址台账（跳过占用冲突检查与记录）")
+    ap.add_argument("--book-import", action="append", default=[], metavar="MOD[::NAME]",
+                    help="把已有 .mod 的 hook 占用导入台账（不转换 payload，可重复；"
+                         "可选 ::NAME 给台账起个别名，避免同名覆盖）")
+    ap.add_argument("--book-list", action="store_true", help="打印地址台账并退出")
     args = ap.parse_args(argv)
+
+    book_path = args.addr_book or BOOK_DEFAULT
+    use_book = not args.no_book
+    if args.book_list:
+        book_print(book_load(book_path), book_path)
+        return 0
+    if args.book_import and not args.payload:
+        book = book_load(book_path)
+        for spec in args.book_import:
+            pspec, _, alias = spec.partition("::")
+            p = Path(pspec)
+            if not p.is_file():
+                sys.exit(f"[停止] --book-import 文件不存在：{p}")
+            entry = book_entry_from_mod(p, alias or None)
+            st = book_put(book, entry)
+            print(f"  import {p.name}  [{entry['name']}]  {len(entry['hooks'])} 处 hook  ({st})")
+        book_save(book_path, book)
+        book_print(book, book_path)
+        return 0
+    if not args.payload or not args.maps:
+        ap.error("需要 --payload 与 --maps（或使用 --book-list / --book-import）")
 
     strict = not args.lenient
     fails: list[str] = []
     warns: list[str] = []
+
+    # --data 显式数据区：早解析，供分段反汇编/边界/覆盖检查使用（不透明数据区）
+    extra_ranges = []
+    for spec in args.data:
+        a, sep, b = spec.partition(":")
+        if not sep:
+            sys.exit(f"[停止] --data '{spec}' 应形如 lo:len 或 lo:hi")
+        lo, v = int(a, 0), int(b, 0)
+        extra_ranges.append((lo, lo + v) if v < 0x10000 else (lo, v))
 
     def chk(cond, msg):
         print(("  [OK]   " if cond else "  [失败] ") + msg)
@@ -474,11 +630,28 @@ def main(argv=None):
             if a["rt"] < b["rt"] + b["size"] and b["rt"] < a["rt"] + a["size"]:
                 sys.exit(f"[停止] hook{i} 与 hook{j} 的 patch 区重叠")
 
+    # 地址台账：本次 hook 占用区间不得与台账里其它模块的占用区间相交（避免占同一个位置）
+    book = None
+    if use_book:
+        book = book_load(book_path)
+        confs = book_conflicts(book, args.name, hooks)
+        for mn, oh, h in confs:
+            print(f"    [冲突] 台账模块「{mn}」已占用 {oh.get('lib')}+0x{oh.get('off', 0):X}"
+                  f"..0x{oh.get('off', 0) + oh.get('size', 0):X}（{oh.get('what', 'hook')}），"
+                  f"与本次 hook {h['lib']}+0x{h['off']:X}（{h['size']} B）重叠")
+        chk(not confs or not strict,
+            f"地址台账：占用区间无冲突（台账 {len(book.get('modules', []))} 个模块，"
+            f"{book_path.name}）")
+
     # ---------------- 3. 扫描 ----------------
     banner("3. 地址扫描")
-    ins_map, ins_spans = disasm_map(payload)
-    pairs, orphans = scan_movwt(payload, args.max_gap)
-    adrs = scan_adr(payload)
+    ins_map, ins_spans = disasm_map(payload, extra_ranges)
+    pairs, orphans = scan_movwt(payload, args.max_gap, extra_ranges)
+    adrs = scan_adr(payload, extra_ranges)
+    if extra_ranges:
+        dtot = sum(max(0, min(b, len(payload)) - max(0, a)) for a, b in extra_ranges)
+        print(f"  显式数据区（不透明，跳过分段反汇编） {len(extra_ranges)} 段 / {dtot} B："
+              + "  ".join(f"0x{a:X}..0x{b:X}" for a, b in extra_ranges))
     print(f"  A 类 movw/movt 配对  {len(pairs)} 处（gap>0 的 "
           f"{sum(1 for x in pairs if x[3])} 处）")
     print(f"  C 类 adr 目标       {len(adrs)} 处")
@@ -495,14 +668,6 @@ def main(argv=None):
             sys.exit(f"[停止] --replay {args.replay} 超出 payload 范围")
         print(f"  replay 区           code+0x{rp_lo:02X}..0x{rp_hi:02X} "
               f"({rp_hi - rp_lo} B)")
-
-    extra_ranges = []
-    for spec in args.data:
-        a, sep, b = spec.partition(":")
-        if not sep:
-            sys.exit(f"[停止] --data '{spec}' 应形如 lo:len 或 lo:hi")
-        lo, v = int(a, 0), int(b, 0)
-        extra_ranges.append((lo, lo + v) if v < 0x10000 else (lo, v))
 
     data_ptrs: dict[int, int] = {}
     if not args.no_data_scan:
@@ -751,7 +916,7 @@ def main(argv=None):
             f"hook{i} 链接目标 0x{tgt:08X} 完整落在 {h['lib']} 声明区间")
 
     # 指令边界：替换块外每一条指令必须原地址原编码
-    new_ins = dict(disasm_map(bytes(c[:len(payload)]))[0])
+    new_ins = dict(disasm_map(bytes(c[:len(payload)]), extra_ranges)[0])
     allowed = set()
     for addr, *_ in todo_movwt:
         allowed |= {addr, addr + 4, addr + 6}
@@ -770,7 +935,7 @@ def main(argv=None):
     # 所有 ldr.w 必须指到池槽
     slots = {pool_base + i * 4 for i in range(len(pool))}
     stray_ldr = 0
-    for ins in MD.disasm(c, 0):
+    for ins in disasm_movwt_list(c, extra_ranges):
         if ins.mnemonic not in ("ldr", "ldr.w") or "[pc," not in ins.op_str:
             continue
         try:
@@ -789,9 +954,11 @@ def main(argv=None):
                 if struct.unpack_from("<I", c, p)[0] != link]
     chk(not bad_data, f"数据区指针值已就地改写（异常 {len(bad_data)}）")
 
-    full = list(MD.disasm(c, 0))
-    chk(sum(i.size for i in full) == len(c),
-        f"整段 code 可干净反汇编（覆盖 0x{sum(i.size for i in full):X}/0x{len(c):X}）")
+    full = list(disasm_movwt_list(c, extra_ranges))
+    cov = sum(i.size for i in full)
+    data_bytes = len(c) - sum(hi - lo for lo, hi in seg_split(len(c), extra_ranges))
+    chk(cov + data_bytes == len(c),
+        f"整段 code 可干净反汇编（代码 0x{cov:X} + 数据区 0x{data_bytes:X} / 0x{len(c):X}）")
 
     # 地址残漏：adr 指向的、确实是库地址、却没登记 → 必然是漏了
     registered = {off for off, _v in entries}
@@ -883,6 +1050,25 @@ def main(argv=None):
                           todo_data, skipped, lib_order, ref_span, pool),
             encoding="utf-8")
         print(f"  报告 {args.report}")
+
+    # 地址台账落账：记录本模块占用的 hook 区间（供下一个模块避开）
+    if use_book:
+        refs = sorted({(x[3], x[4]) for x in todo_movwt}
+                      | {(x[2], x[3]) for x in todo_data})
+        entry = {
+            "name": args.name, "sha256": sha, "size": len(blob),
+            "file": str(args.out), "date": time.strftime("%Y-%m-%d %H:%M:%S"),
+            "maps": args.maps.name, "flags": flags,
+            "hooks": [{"lib": h["lib"], "off": h["off"], "size": h["size"],
+                       "rt": h["rt"], "link": h["link"], "what": f"hook{i}"}
+                      for i, h in enumerate(hooks)],
+            "refs": [{"lib": nm, "off": off} for nm, off in refs],
+        }
+        book = book_load(book_path)
+        st = book_put(book, entry)
+        book_save(book_path, book)
+        print(f"  台账 {book_path}（{st}）：「{args.name}」占 {len(hooks)} 处 hook 区间，"
+              f"现共 {len(book['modules'])} 个模块")
     return 0
 
 

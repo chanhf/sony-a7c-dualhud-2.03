@@ -104,7 +104,7 @@ SMOD 模块两者都能解。`core` 加载时会按 **RLC1** 把登记的 4 字�
 | `--extra-reloc OFF:LIB:DELTA` | 强制把 `code+OFF` 的 4 B 按库内偏移 `DELTA` 重定位（.bss 匿名段指针） |
 | `--orig-from` | 从 `.mod` 按相同 target 抄原厂字节 |
 | `--lib-root` | 固件解包目录，按库名取原厂字节 |
-| `--data lo:len` / `lo:hi` | 显式数据区，可重复 |
+| `--data lo:len` / `lo:hi` | 显式数据区，可重复。**数据区按不透明数据对待**：分段反汇编（`disasm_map`）逐行标记 `--data` 归属、严格模式递归下降/线性补扫/边界/覆盖检查都跳过它，里面即便像 movw/movt/ldr 的字面量也不会被误当指令或误登记（clang `-fPIC` 常量池/跳转表场景必用）；该区成型的库地址照常进 B 类扫描 |
 | `--max-gap N` | movw/movt 之间允许隔几条指令，默认 6 |
 | `--no-data-scan` | 跳过 B 类扫描 |
 | `--bss` | 模块 bss 大小（默认 0） |
@@ -115,6 +115,10 @@ SMOD 模块两者都能解。`core` 加载时会按 **RLC1** 把登记的 4 字�
 | `--report 路径` | 输出 markdown 移植报告 |
 | `--out` | 产物路径；不给则不落盘 |
 | `--dry` | 只分析 |
+| `--addr-book 路径` | 地址台账 json（默认 `modkit\used_addrs.json`）：出包后记录本模块占用的 hook 区间；转换前先查，与已有模块冲突 → 严格模式拒绝（返回码 4） |
+| `--no-book` | 不读不写地址台账（跳过冲突检查与记录；回归自测用） |
+| `--book-import MOD[::NAME]` | 把已有 `.mod` 的 hook 占用导入台账（可重复；`::NAME` 给台账起别名，防同名覆盖） |
+| `--book-list` | 打印地址台账并退出（不需要 --payload） |
 
 ---
 
@@ -207,3 +211,14 @@ Get-FileHash E:\mods\Xxx.mod -Algorithm SHA256   # 回读比对，读卡器偶�
 - `movw` 间隔超过 `--max-gap` 会抓不到（只提示、不阻止），看到提示请手工确认；
 - B 类只用 `adr` 作种子：纯 `ldr [pc]` / `add` 引用的表扫不到，必须 `--data`；
 - 容器常量（`HEADER=68`、`HOOK=40`、`FLAG_RELOC=4`）是 A7C FW 2.03 实测值，换固件先用 `--ref-from` 继承，再不对就查 core 解析代码。
+---
+
+## 11. 地址台账（used_addrs.json）—— 避免下一个模块占用同一个位置
+
+- 每个 `--hook` 会把目标函数入口前 `patch_size` 字节改写掉 ＝ **占用**了 `库名+库内偏移` 的 `[off, off+size)` 这段内存。
+- 成功出包（写了 `--out`、非 `--dry`）后，mt2mod 自动把本模块的占用区间记进台账（`--addr-book`，默认 `modkit\used_addrs.json`），顺带登记它重定位引用到的库地址（`refs`，仅供参考，不算占用）。
+- **下次转换先查台账**：新模块任一 hook 区间与台账里其它模块的占用区间相交 → 打印 `[冲突]`，严格模式判失败（返回码 4，不写文件）。主键是 `(库名, 库内偏移, 长度)`，与每次开机的 ASLR 基址无关；`rt` 字段只作当次会话参考。
+- 同名模块视为同一模块的新版本：允许覆盖旧条目（旧占用作废）；`--lenient` 时冲突只告警不拒绝。
+- 不是本工具出的 .mod（官方/别人做的）也能收录：`mt2mod.py --book-import X.mod`（同名可写 `X.mod::别名`）。查看：`mt2mod.py --book-list`。
+- 已种入（2026-12-19）：Menu Touch Full（2172 B 自建版）、水平仪同显（DualHud203）、Aspect Crop、Look Picker、屏幕校色、快门音效、Menu Touch Full 官方。
+- 不想要台账：`--no-book`（`selftest.py` 基线回归已加 `--no-book`，不会污染台账）。

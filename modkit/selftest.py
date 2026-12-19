@@ -49,6 +49,7 @@ def main() -> int:
         "--name", "Menu Touch Full",
         "--replay", "0x2A:24", "--replay-jump", "0x69D53DC",
         "--replay-head", "2de9f04715461422984684b0",
+        "--no-book",
         "--out", str(out),
     ]
     r = subprocess.run(cmd, capture_output=True, text=True, errors="replace")
