@@ -7,8 +7,9 @@ Sony **ILCE-7C（α7C）FW 2.03**：把「直方图 + 实时水平仪」同屏�
 - 机身：ILCE-7C，FW `2.03`，build `39119_08.2026013101`，SoC `CXD90045`
 - 目标进程：`im.elf`，宿主库 `libObj.so` / `viewUnified2.so`
 - **适用环境（Mods 加载器/适配层）**：[yyffqq261020-yu/sony-a7c-fw203-adapter](https://github.com/yyffqq261020-yu/sony-a7c-fw203-adapter) —— 本 `.mod` 的 SMOD v2 容器、RLC1 重定位、`AUTO_ON` 语义与 `mods/` 加载均按该适配器的 FW 2.03 环境编写与验证；机身请先装好它的底座再使用本模块。
-- 产物：`build/DualHud203.mod`（4004 B，sha256 `efd7ad82…d35812`，code 3664 B 含 2896 B 载荷，4 hooks，9 relocs）
-- 状态：**真机验收通过**（RAM 注入与 SD 模块加载两条路径均确认：第 2 页「直方图 + 随倾斜实时更新的水平仪」）
+- 产物（最新 v2「顶替版」）：`build/DualHud203.mod`（4372 B，sha256 `5d73a35424a16db251dfeff68a4e81f28270e3a0608b2ad595598382a68590e2`，code 3936 B，6 hooks，13 relocs）——**离线 check_mod/校验通过，已拷 SD 卡，待真机验收**
+- 上一真机验收版：`build/DualHud203_shift4132.mod.bak`（4132 B，sha256 `0da50501…dd34e0`，4 hooks，H1 里 shift_wl 把 78 个几何字段 -26）；进第 2 页有 ~1 秒「先低再跳正位」
+- 状态：v1（4004 B）/ shift4132（位置修正）均**真机验收通过**；最新 v2（顶替版）尚未上机验证
 
 > 本仓库只包含**我们自己写的脚本、汇编、结论文档与生成物**，不包含任何 Sony 固件或二进制。
 > 构建/分析需要的固件文件（`libObj.so` / `viewUnified2.so` / `viewStlrec.uxc`）请自行从自己的机身固件解包到 `fw/`。
@@ -73,14 +74,25 @@ chanhf/sony-a7c-dualhud-2.03   ← 你在这里
 
 ---
 
-## 三、机制（4 个钩子，全部先重放原厂指令再回跳）
+## 三、机制（最新 v2 为 6 个钩子，全部先重放原厂指令再回跳）
+
+H0–H3（v1 / shift4132 / v2 都有）：
 
 | 钩子 | 位置 | 打掉 | 作用 |
 |---|---|---|---|
 | H0 | `libObj+0x5E979A` | 12 B（`bl Ctor` + 两条 `add.w`） | 建版式取记录点：`Ctor(dst,id)` 之后若 `id == 0x0200802A` 且 armed → 把记录指针 `[r0]` 换成 `libObj+0x1468000` 的载荷缓冲 |
-| H1 | `vu2+0x8450A8` | 8 B（`WL_setAngle` 开头） | 把 `r0(this)` 存进便签 `+0x0C`（wlptr 缓存） |
+| H1 | `vu2+0x8450A8` | 8 B（`WL_setAngle` 开头） | 把 `r0(this)` 存进便签 `+0x0C`（wlptr 缓存）；shift4132 版还在 armed 且 `[r0+0xA2]==67` 时把 78 个几何字段 -26（v2 保留简化只计数） |
 | H2 | `vu2+0x844EE8` | 8 B（`WL_dtor_full` 开头） | 若析构的 `this == wlptr` → 清 0（防悬垂） |
 | H3 | `vu2+0x244C7C` | 10 B（`mov r4,r1; blx 0x186864(getWidget); blx 0x185e88(cast)`） | cast 结果为空且 armed → 用缓存的 wlptr 兜底当 r0 返回；后续原代码自己 `ldr r3,[r0]; ldr r3,[r3,#0x1b4]; blx r3` 调 `setAngle(x,y)` |
+
+v2「顶替版」新增（目的：把上移提前到「切页过渡帧」之前，消掉 ~1 秒先低）：
+
+| 钩子 | 位置 | 打掉 | 作用 |
+|---|---|---|---|
+| H4 | `vu2+0x844D88` | 8 B（WL 绘制入口 `draw`） | 命中计数 + 调 shift_wl（`[this+0xA2]==67` → 78 字段 -26），过渡帧第一次画之前就顶到 41 |
+| H5 | `vu2+0x244CAE` | 12 B（`blx 0x185e88(cast); mov r4,r0; cbz; vmov s15,r8`） | lookup==NULL 且 armed、wlptr!=0、`*wlptr == WL 虚表` 时用 wlptr 顶替 r0/r4 回 `0x244CBA`，让原码自己调 `vt[0x20]`（= `libObj+0x613750` → `ux::gfxeng::Element::setLocalPos`）设 (147,41)；否则走原路径（空回 `0x244CDE`） |
+
+> 4064 B 实验包（别人用 AI 在我们旧 v1 上改的，已弃用）与我们 v2 同路，但它在刷新链里 `open/write/fsync/close` 写 `/tmp/jiritsu/dh4.log`、名字带 UTF-8 BOM、计数器与 H3 共用 `+0x10`（见 M-43/M-46）。
 
 **载荷（S01 同屏记录）**：`[4B tag 0x7E00802A][2892 B slot 0x2A 记录]`，只改记录里 4 个字节——
 `rec+0x42C`（控件 `0x99AD7B65` 的公共元素）从 `0xED8B542C` 改为 `0x94C9CEA8`（水平仪元素）；
@@ -97,8 +109,15 @@ chanhf/sony-a7c-dualhud-2.03   ← 你在这里
 | +0x0C | wlptr（当前水平仪实例指针） |
 | +0x10 | 旁路（H3 兜底）次数 |
 | +0x14 | 换记录（H0 生效）次数 |
+| +0x18 | h4hits（v2：draw 入口命中次数） |
+| +0x1C | h5_calls（v2：0x244CAE 调用数） |
+| +0x20 | h5_null（v2：lookup NULL 次数） |
+| +0x24..+0x30 | ring[4]（v2 探针：最近 4 个事件 `(x&0xFFFF)<<16\|(y&0xFFFF)\|bit31(非空)`） |
+| +0x34 | ring_idx |
+| +0x38 / +0x3C | first_evt / first_null（v2 探针：首个事件 / 首个 NULL 事件） |
 
-**`on()`**：写 magic 回读自检 → 从 `code+0x300` 拷 2896 B 载荷到 `libObj+0x1468000` → 清计数并置 armed=1 → 返回 3。
+**`on()`**（v1/shift4132）：写 magic 回读自检 → 从 `code+0x300` 拷 2896 B 载荷到 `libObj+0x1468000` → 清计数并置 armed=1 → 返回 3。
+**`on()`**（v2）：布局 POOL 0x2E0（16 槽）/ SHIFT_OFF 0x320 / PAYLOAD_OFF 0x410；`on()` 从 `code+0x410` 拷 0xB50 B 载荷到 `libObj+0x1468000`，清 +0x08..+0x3C，写 magic，armed=1，返回 3。
 **容器特性**：name=`水平仪同显`，flags=`0xC`（`RELOC(4) | AUTO_ON(8)`，AUTO_ON 依据上游 `src/mlv2/core.c`：首次列出该文件时自动 `toggle` 打开一次）。
 
 ---
@@ -111,6 +130,8 @@ chanhf/sony-a7c-dualhud-2.03   ← 你在这里
   RAM 验证没暴露是因为当时用 python 直接写缓冲绕过了 `on()`。**改了 pool 语义要同步查所有引用它的函数**。
 - **B73**：`libObj+0x1480000` / `0x1192A00` 会被切页清零；`0x1468000 / 0x1469000 / 0x1468C00` 本机验证稳定。
 - **M-29/M-30**：`getWidget` 的 key 槽规则（同一 id 命中两次判 null）；页 2 上 `0xEDED9606` 查不到 → 才有 H3 兜底。
+- **M-41～M-44**：页 2 载荷建出的水平仪比页 3 原生低 26 px（LTRB 147,67,493,413 vs 147,41,493,387）；`shift_wl`（H1 里把 78 个几何字段 -26）修位置，但进页有 ~1 秒「先低再跳正位」（刷新回调在切页过渡结束后才启动）。
+- **M-46**：探针实测 `0x244C9C` 原生 setPosition 传的就是 (147,41)（页 2 因 lookup NULL 被跳过）；运行时 WL 虚表 `+0x20=libObj+0x613750` → `ux::gfxeng::Element::setLocalPos(Vector2 const&)`（并非空槽）。v2 的 H5 就是拿 wlptr 顶替让原码自己调它。
 
 ---
 
@@ -121,7 +142,7 @@ a7c-dualhud/
 ├─ README.md
 ├─ DELIVERY.md            项目完整交付记录（时间线 / 结论 / 复盘）
 ├─ docs/                  文档与 KNOWN_BUGS.md 台账（01..20 + MODULE_SPEC.md 等）
-├─ tools/                 离线分析、payload 生成、模块构建器（核心：build_dualhud203_mod.py）
+├─ tools/                 离线分析、payload 生成、模块构建器（最新：build_dualhud203_probe.py → v2 顶替版；旧：build_dualhud203_mod.py → 4132 版）
 ├─ ram/                   RAM 注入验证驱动（注入/卸载/会话客户端，照 menu-touch 项目）
 ├─ src/                   探针汇编源码（.S）
 ├─ offsets/               已确认偏移与常量（JSON）
@@ -135,19 +156,20 @@ a7c-dualhud/
 ## 六、构建与自检
 
 需要：`fw/` 下放自己解包的 FW 2.03 三件（`libObj.so`、`viewUnified2.so`、`viewStlrec.uxc`）；
-Python 环境装 `keystone-engine`、`capstone`，并让 `tools/build_dualhud203_mod.py` 能 `import smod`（来自 a7c-fw203-adapter 的 `smod.py`）。
+Python 环境装 `keystone-engine`、`capstone`，并让构建脚本能 `import smod`（来自 a7c-fw203-adapter 的 `smod.py`）。
 
 ```powershell
-python tools\build_dualhud203_mod.py
-# 输出：build\DualHud203.mod
+python tools\build_dualhud203_probe.py
+# 输出：build\DualHud203_probe.mod（v2 顶替版，4372 B）→ 复制成 build\DualHud203.mod 上卡
+# 旧 4132 版：python tools\build_dualhud203_mod.py
 ```
 
 构建脚本自带自检：
 1. 载荷自检：slot 0x2A 记录 2892 B，`rec+0x20F == 0x70B9EA19`（直方图不动）、`rec+0x42C == 0x94C9CEA8`（水平仪元素）；
-2. 4 个钩子的原厂字节与 `fw/*.so` 逐字节一致；
-3. 跳板：capstone 在真实链接地址反汇编验证取字落点 = `target+fixup`（H0 是 %4==2 的 fixup=6 形状）；
+2. 各钩子的原厂字节与 `fw/*.so` 逐字节一致；
+3. 跳板：capstone 在真实链接地址反汇编验证取字落点 = `target+fixup`（H0/H5 是 %4==2 的 fixup=6 形状）；
 4. pool 池全部 ldr 落点校验；
-5. `smod.validate_payload` 全容器校验（结构/FNV/RLC1）。
+5. `smod.validate_payload` 全容器校验（结构/FNV/RLC1），另可用 `D:\fw203\modkit\check_mod.py` 独立复核。
 
 ## 七、上机
 
@@ -161,11 +183,12 @@ python tools\build_dualhud203_mod.py
 
 ```powershell
 python tools\ram_diag_install.py --mod build\DualHud203.mod --magic 0x32444844
-# 随后按 on() 效果写载荷与便签：把 mod 的 code[0x300:] 写到 libObj+0x1468000，便签 armed=1
+# 或者（支持 v2 的 --payload-off 0x410）：python tools\ram_install_dualhud.py ...
+# 随后按 on() 效果写载荷与便签：把 mod 的 code[标记偏移:] 写到 libObj+0x1468000，便签 armed=1
 ```
 
 然后切到第 2 页（切走再切回），应看到直方图 + 水平仪，倾斜相机水平仪跟着动；
-读便签 `libObj+0x1468C00`：`swap`、`setAngle` 计数应持续增长、`subst` 为旁路命中次数。
+读便签 `libObj+0x1468C00`：`swap`、`setAngle` 计数应持续增长、`subst` 为旁路命中次数（v2 另有 h4hits / h5_calls / h5_null）。
 
 ## 八、已知限制
 

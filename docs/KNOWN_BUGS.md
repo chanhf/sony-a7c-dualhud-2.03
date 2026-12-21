@@ -2814,3 +2814,57 @@ slot 0x35 的 tail 里那条 0xC96D8DDC 归属仍待定。
   (=记录体) → 等于又跳过了 tag。RAM 验证没暴露，是因为当时是 python 直接写 PAYLOAD_DST，没走 on()。
 - 修法：删掉 on() 的 subs r4,#4；反汇编断言 on()[0x180:0x1c4] 无 `subs r4`；重建 sha256 efd7ad82…d35812。
 - 教训：改 pool 语义后必须同步检查所有引用同一 pool 槽的函数（on() 的拷贝目标），并尽量让验证走真实路径。
+
+## 工具增强：mt2mod 地址台账（2026-12-19）
+- 需求：多个模块常驻时，新模块不许占用已有模块 hook 改写过的同一段内存。
+- 做法：mt2mod 出包后把 hook 占用区间 `(库名, 库内偏移, 长度)` 写进 `modkit\used_addrs.json`（--addr-book 可改路径，--no-book 跳过）；下次转换先查台账，区间相交 → `[冲突]` + 严格模式返回 4 不写文件。`--book-import MOD[::NAME]` 收录旧包（已种 7 个：Menu Touch Full 自建/官方、水平仪同显、Aspect Crop、Look Picker、屏幕校色、快门音效），`--book-list` 查看。selftest 已加 --no-book，基线与 sha 不变（2172 B / 0c13cfe5…）。
+
+## M-41 页2「水平仪同显」的水平仪比原厂页3低 26px（2026-12-20，dh478 实测抓拍）
+- 现象：用户问「我们的水平仪绝对位置是不是偏下」。
+- 实测（WL 对象 3220B，由便签 wlptr 抓拍对比）：页2(载荷) LTRB=(147,67,493,413)，中心 y=240=整屏 480 正中；页3(原生) LTRB=(147,41,493,387)。宽高 346x346、x=147 完全相同；对象里 30 个浮点 y 字段 + 48 个 u16 顶边字段都恰好差 26，其余几何字段全同（脚本 modkit\_out\wl_geom_diff.py / wl_u16diff.py）。
+- 记录层复核（viewStlrec.uxc slot 0x29 vs 0x2A，元素挂载对）：原生页3 的水平仪元素 0x94C9CEA8 挂在控件 0xD1063927（页2 该控件挂的是直方图 0x70B9EA19）；我们的载荷只把 0x42C 处公共元素 0xED8B542C（挂 0xD1083927）换成 0x94C9CEA8 → 水平仪落在 0xD1083927 上。两控件自动布局不同，疑为 26px 来源（待验证）。
+- 候选修法：载荷里对调两个元素——0x20F: 0x70B9EA19→0x94C9CEA8（LV 进 0xD1063927 原生槽），0x42C: 0x94C9CEA8→0x70B9EA19（直方图挪到 0xD1083927）。先在 RAM 改载荷（libObj+0x1468000+4+0x20F / +0x42C）再切页重载验证，脚本 modkit\_out\payload_swap.py check|swap|restore。
+
+## M-42 直接写活 WL 对象几何字段试上移 → 第 1 个字段写完回读不一致、会话随即 failed（2026-12-20，dh480）
+- 做法：wl_shift.py up 对 wlptr+0x50（float y 67.0→41.0）等 78 个字段逐字段写 /proc/pid/mem。
+- 结果：写第 1 个字段后回读不一致（R.write_mem 报「写回读不一致：段偏移 [0]（块长 69）」），随后 cam.pid() 为空，state.json failed（Senser channel unusable），USB 枚举 0D29→0994（相机自重启）。
+- 结论：不确定是「写活对象字段把它写崩」还是「写完立刻被 setAngle/重绘刷回、相机因别的原因崩」；后续优先走载荷级修改（切页重建才生效，不碰活对象）。
+- 另记：模块不是开机即加载，是开机后第一次翻页(DISP)时才加载（dh479/dh481 开机即读便签为 0，翻页后 magic=DH2、armed=1）；dh480 那次是用户已经翻过页。
+
+## M-43 位置修复落地：写活对象 78 字段整体 -26 有效（RAM 实测），单字段/半套字段无效；附件 mod 的 H4 钩子必崩（2026-12-20）
+- 实测（dh482，RAM）：对活 WL 对象 30 个浮点 y（FLOAT_Y）+ 48 个 u16 顶/底边（U16_T）全部 -26，回读 bad=0，用户确认页2 水平仪上移到位；翻页重建出新对象（wlptr 变、顶回到 67）后再同样的 78 字段 -26 → 用户确认「可以了」。单写 +0x50 或只写前半套字段（9 浮点+16 u16）屏幕无变化。
+- 附件 DualHud203.mod（4064B, sha f87acfa7…）新增第 5 钩 H4 @ vu2+0x244CAE：本意拿 wlptr 顶替 getWidget(0xEDED9606)→cast 的返回值并让 0x244CBA 继续调 vt[0x20]。但 PAS_WaterLeveling 虚表（0xB7C6D0）+0x20 为空，`blx r5` 跳 0 → 加载后首次走到该处即整机崩。另该包名带 UTF-8 BOM，smod validate 报 control character。该包已弃用。
+- 修法（已重建）：去掉 H4；H1（setAngle 入口，this=r0）里 armed==1 且 r0!=0 时 bl shift_wl：若 [r0+0xA2]==67，用偏移表循环把 30 个浮点（vsub 26.0f）+48 个 u16（sub 26）原地改掉（改完顶=41，后续不再触发；切页重建的新对象顶=67 自动再补）。表在 code+0x288/0x2C4；PAYLOAD_OFF 0x300→0x380 腾 0x240 起代码区。
+- 新产物：build\DualHud203.mod 4132 B sha256 0da505015bd8556a0f17d229a1b1864612e84955585531cf68a5571b4ddd34e0，hooks 4，check_mod OK。备份旧包 build\DualHud203_v1_4004.mod.bak。
+
+
+## M-44 新包（含 shift_wl）实测通过；进页「先低 1 秒再跳正位」= 相机切页过渡（2026-12-20，dh483）
+- 崩溃无复现：dh483 冷启后新的 4132B 包一次加载成功（scratch magic=DH2 armed=1），用户确认「模块加载没问题」。先前「加载就崩」只是一次性翻车，未再复现。
+- 实测：第 2 页对象 wl=0x00252AC0，+0xA0 两套 LTRB=(147,41,493,387) 与第三页原生一致；setAngle 累计 61 次、swap 3、bypass 34，无重复减。翻页重建的新对象自动再补。
+- 现象：进第 2 页水平仪先在 y=67 停约 1 秒，然后跳到 41。原因：翻页时相机先建对象（按第2页布局放 67）→ 播切页过渡动画；水平仪刷新回调（wrap 0x244C72 → setAngle，约 10Hz）在过渡结束后才启动，第一拍才进 H1 触发 shift_wl。轮询见对象出现时已 41、setA 在过渡后 0.5s 涨 5 次。静态线索：定位函数 0x280CEC 在 mode 分支里给水平仪传 (147,67) / (147,41)，但它走 getWidget(0xEDED9606)→cast，第2页 cast 返回 0（bypass 计数可证），故 67 来自页面构建布局而非该函数；builder 工厂 `0x4D3DAC`（alloc 0xC94 → ctor 0x845D78，ctor 尾部 setAngle(0,0) 时布局还没写，top!=67 故不触发）。彻底消 1 秒需在布局写入阶段截胡（未做）。
+- 用户拍板：接受现状（选项 A），最终位置正确、倾斜正常、切页重建自动补。
+
+## M-45 【离线·B 方向可行性】把上移提前到绘制入口：WL 绘制虚函数 vu2+0x844D88（vtable+0x1BC）（2026-12-21，离机，未改模块）
+
+- 前提：第 2 页进页 1 秒延迟是因为「构建/布局已把 top 写成 67 → 切页过渡帧先按 67 画 → 过渡结束后 update/feeder（0x280F08→wrap 0x244C72→setAngle）才开始跑，第一拍才进 H1 shift_wl」。
+- 关键事实（静态确认）：过渡动画期间用户能看见「低的那一版」→ 说明该期间 WL 对象在被**绘制**。WL 的绘制实现即 vtable 槽 +0x1BC（vtable vaddr 0xB7C6D0，文件偏移 0xB746D0；+0x1BC=0x844D89）。
+  - 0x844D88 反汇编：push.w {r4-r8,sb,lr}；mov r5,r0；sub sp,#0x1c；mov r4,r1；add r7,sp,#0；mov r8,r2；bl 0x42a8dc；读 [this+0xc78](mode)/[this+0xc7c] 选 16B 坐标表项（vu2 表 0x844ED0 一带）；vcvt 整数→float；调 canvas(r4) 的 vt[0x20](x,y) 与 vt[0x2C](x,y)。典型 draw(this, canvas, arg)。
+  - 同族槽：+0x80 tick(0x844C5C)、+0x1B0 setMode(0x844BE4)、+0x1B4 setAngle(0x8450A8)、+0x7C(0x844CEC)、+0xF8(0x844D0A，对 5 个子块 0x1d8/0x3f8/0x820+0x18/0xa40+0x18/0x618 调 0x189498)。
+- B 方案（离线，未落地）：加一枚钩 H4 @ vu2+0x844D88（覆盖前 8B：push.w 4B + mov r5,r0 2B + sub sp,#0x1c 2B，回放后从 0x844D90 继续；cave 里先 push.w、mov r5,r0、sub sp，#0x1c 后需保存 r1/r2（原序里 r1→r4(r4=canvas)、r2→r8 在后续才赋值），再 bl shift_wl(r5)，恢复 r1/r2 后回 0x844D90）。
+  - 条件复用 H1 的 [this+0xA2]==67 → 78 字段 -26 → 第一帧绘制前已顶到 41，过渡帧也是 41。
+  - 与 H1 并存无冲突：shift_wl 改完 [0xA2]=41，后续 setAngle 路径不再触发。
+- 未解决/风险：0x844D88 是否在过渡帧被调用于**我们载荷的** WL 对象——逻辑上必然（低版画面就是它画的），但需实机确认（可先观测钩子命中时机：若第一次命中的时间点早于 setA 首拍且此时 top=67，即证）。另：布局阶段写 top=67 的具体写入点本次静态检索仍未定位（str/strh 直写 +0xA0..0xB0 的搜索 0 命中，说明走的是指针+偏移/整块拷贝），B 不依赖它。
+
+
+## M-46 探针实测：0x244C9C 的 setPosition 目标就是 (147,41)；WL 虚表+0x20 运行时非 0（更正 M-43）；v2 顶替方案（2026-12-21）
+
+- 背景：4064B 实验包（sha f87acfa7…）的 H4 @ vu2+0x244CAE 想在第2页 lookup(0xEDED9606)==NULL 时用 wlptr 顶替，让原代码自己调 vt[0x20]；M-43 当时看 .so 文件里 0xB7C6D0+0x20==0 断言「必崩」。
+- 探针版（6 钩 H0..H5，H5@0x244CAE 纯记录不顶替；+0x1C 调用数 +0x20 NULL 数 +0x24..+0x30 ring[4] +0x34 序号 +0x38 首事件 +0x3C 首 NULL 事件；事件=(x&0xFFFF)<<16|(y&0xFFFF)|bit31 lookup 非空）实机一轮（多次翻页）读数：
+  h5_calls=15, h5_null=9（ok=6）; ring[4]、first_evt(as ok)、first_null 全部 0x00930029 → x=147, y=41；**从未出现 67**。setA=96, bypass=68, swap=3, wlptr=0x2D303570 top=41。
+  → 结论1：相机原生 setPosition(0xEDED9606) 要的位置就是 (147,41)。页2 的 67 只来自静态版式记录（wl_cap4: 147,67,493,413），不是这个 setter 写的。
+  → 结论2：页2 控件表没有 0xEDED9606 → lookup NULL → 原生 setPosition 被跳过；我们的 shift_wl 要等过渡结束后 setAngle 首拍才补 -26 → 那 1 秒低。
+- 运行时核对 wlptr 对象：vtable=0x17AA46D0 (=vu2+0xB7C6D0)，槽位 +0=0x844EE9 +4=0x844F79 +0x1B4=0x8450A9(setAngle) +0x1BC=0x844D89(draw) +0x2C=0x844EDD，**+0x20=0x06BB0751 = libObj+0x613750**（thunk: push {r7,lr}; adds r0,#0x30; pop; b.w 0x10a614 → bx pc ARM veneer → ldr pc,[ip,#0x424]）。文件镜像里该槽是 0（加载时重定位/填充）。M-43「vt+0x20=0 必崩」作废；4064 包真崩原因未复现（它带 UTF-8 BOM + 用 svc 写 /tmp/jiritsu/dh4.log）。
+- v2 改造（tools\build_dualhud203_probe.py）：H5 在 lookup==NULL 且 armed、wlptr!=0、*(wlptr)==WL vtable 时 → r0/r4=wlptr，回 0x244CBA，让原代码自己用 (147,41) 调 vt[0x20](wlptr,&pt)；lookup 非空/未 armed 走原路径；探针字段保留。
+  布局：POOL 0x2E0（16 槽，含 S15 WL vtable）、SHIFT_OFF 0x320、PAYLOAD_OFF 0x410；6 钩 / code 3936B / mod 4372B，sha256 5d73a354…；ram_install_dualhud.py 加 --payload-off。
+- 风险/待验：vt[0x20] 是 libObj 侧组件方法（this+0x30 子对象）→ 页3 原生对象 lookup ok 6 次执行无异常；页2 同型 wlptr 应等价。但需实机看 (a) 翻页是否还低 1 秒；(b) setPosition 是否只改 LTRB 还是连 78 个派生字段一起——shift_wl 只在 top==67 触发，若 setPosition 先把 top 改 41 就不会再 shift，要回读 wlptr 几何与 wl_cap3 对比。
+- 实机状态：给 v2 做 RAM 注入时，restore 旧 6 钩阶段（H0/H1 已还原后写 H2 时）相机重启（im.elf pid 没了，cam.pid None），v2 未注入；旧探针随重启消失，内存回原厂。

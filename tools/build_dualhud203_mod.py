@@ -10,6 +10,8 @@
   H2  vu2+0x844EE8  (8B)  WL 完整析构：若析构的 this == wlptr → 清 0（防悬垂）。
   H3  vu2+0x244C7C  (10B) wrap 里 getWidget(0xEDED9606) + cast：结果 0 且 armed 时，
       把 r0 换成 wlptr（DIAG14 已证：页2 控件表里没有 0xEDED9606），原代码随后自己调 vt[0x1b4]=setAngle。
+  H4  vu2+0x844D88  (8B)  PAS_WaterLeveling 绘制入口（vtable+0x1BC）：第一帧绘制前做 shift_wl，
+      消掉切页过渡「先按 67 画 1 秒再跳到 41」（M-45）。
   注意 0x186864 / 0x185e88 是 ARM 态 PLT 贴片，必须传偶地址（M-35 教训）。
 
 scratch（64B）= libObj+0x1468C00:
@@ -48,11 +50,13 @@ HOOK0_OFF, HOOK0_LEN = 0x5E979A, 12      # libObj 记录构造点
 HOOK1_OFF, HOOK1_LEN = 0x8450A8, 8       # vu2 WL_setAngle
 HOOK2_OFF, HOOK2_LEN = 0x844EE8, 8       # vu2 WL_dtor_full
 HOOK3_OFF, HOOK3_LEN = 0x244C7C, 10      # vu2 wrap getWidget/cast
+HOOK4_OFF, HOOK4_LEN = 0x844D88, 8       # vu2 WL draw（vtable+0x1BC）入口：第一帧绘制前就上移
 CTOR_OFF = 0x610648
 RESUME0 = 0x5E97A6
 RESUME1 = 0x8450B0
 RESUME2 = 0x844EF0
 RESUME3 = 0x244C86
+RESUME4 = 0x844D90                      # H4 回跳（重放 push.w/mov r5,r0/sub sp 后）
 VENEER_GW = 0x186864                     # ARM 态贴片（偶地址）
 VENEER_CAST = 0x185E88                   # ARM 态贴片（偶地址）
 DTOR_LIT = 0x33F348
@@ -63,8 +67,20 @@ RES_ID_HIST = 0x0200802A
 TAG = 0x7E00802A
 MAGIC = 0x32444844                       # 'DH2'
 
-POOL = 0x200
-PAYLOAD_OFF = 0x300
+POOL = 0x280               # 0x200→0x280：给 H4（0x1E0 起）腾位置
+SHIFT_OFF = 0x2C0          # 26px 上移补丁代码区（跟在 pool 后面）
+PAYLOAD_OFF = 0x3C0        # 载荷起点（0x380→0x3C0：shift_wl 表到 0x3A4）
+
+# 页2 WL 对象相对页3原生 差 26px 的 78 个几何字段（wl_cap2 vs wl_cap3 全量差分）
+SHIFT_FLOAT_Y = [0x050, 0x060, 0x094, 0x0e0, 0x114, 0x238, 0x26c, 0x2b8, 0x2ec, 0x364,
+                 0x458, 0x48c, 0x4d8, 0x50c, 0x584, 0x678, 0x6ac, 0x6f8, 0x72c, 0x7a4,
+                 0x898, 0x8cc, 0x918, 0x94c, 0x9c4, 0xab8, 0xaec, 0xb38, 0xb6c, 0xbe4]
+SHIFT_U16_T = [0xa2, 0xa6, 0xaa, 0xae, 0x122, 0x126, 0x12a, 0x12e,
+               0x27a, 0x27e, 0x282, 0x286, 0x2fa, 0x2fe, 0x302, 0x306,
+               0x49a, 0x49e, 0x4a2, 0x4a6, 0x51a, 0x51e, 0x522, 0x526,
+               0x6ba, 0x6be, 0x6c2, 0x6c6, 0x73a, 0x73e, 0x742, 0x746,
+               0x8da, 0x8de, 0x8e2, 0x8e6, 0x95a, 0x95e, 0x962, 0x966,
+               0xafa, 0xafe, 0xb02, 0xb06, 0xb7a, 0xb7e, 0xb82, 0xb86]
 
 ks = Ks(KS_ARCH_ARM, KS_MODE_THUMB)
 md = Cs(CS_ARCH_ARM, CS_MODE_THUMB)
@@ -117,6 +133,18 @@ class Asm:
         self.fix.append(("br", at, cond, label))
         return at
 
+    def bl(self, label: str) -> int:
+        at = self.addr
+        self.b.extend(b"\0\0\0\0")
+        self.fix.append(("bl", at, 0, label))
+        return at
+
+    def adr(self, reg: str, label: str) -> int:
+        at = self.addr
+        self.b.extend(b"\0\0\0\0")
+        self.fix.append(("adr", at, reg, label))
+        return at
+
     def resolve(self):
         for kind, at, a, b in self.fix:
             if kind == "ldr":
@@ -134,6 +162,19 @@ class Asm:
                 imm = int(ins.op_str.split("#")[-1].rstrip("]"), 0)
                 got = ((at + 4) & ~3) + imm
                 assert got == b, f"add pc 落点 0x{got:X} != 0x{b:X}"
+                self.b[at:at + 4] = bytes(enc)
+            elif kind == "bl":
+                enc, _ = ks.asm(f"bl #{self.labels[b]}", at)
+                assert enc and len(enc) == 4, f"bl 失败 @0x{at:X} {enc}"
+                self.b[at:at + 4] = bytes(enc)
+            elif kind == "adr":
+                tgt = self.labels[b]
+                enc, _ = ks.asm(f"add {a}, pc, #{tgt}", at)
+                assert enc and len(enc) == 4, f"adr 失败 @0x{at:X} {enc}"
+                ins = next(Cs(CS_ARCH_ARM, CS_MODE_THUMB).disasm(bytes(enc), at))
+                imm = int(ins.op_str.split("#")[-1].rstrip("]"), 0)
+                got = ((at + 4) & ~3) + imm
+                assert got == tgt, f"adr 落点 0x{got:X} != 0x{tgt:X}"
                 self.b[at:at + 4] = bytes(enc)
             else:
                 tgt = self.labels[b]
@@ -181,6 +222,7 @@ def build_code(payload: bytes):
         (VU2_REF + VENEER_CAST, 1, False),          # S9 ARM 贴片（偶）
         (DTOR_LIT, None, False),                    # S10
         (MAGIC, None, False),                       # S11
+        (VU2_REF + RESUME4, 1, True),               # S12 H4 回跳
     ]
     a = Asm()
 
@@ -219,6 +261,13 @@ def build_code(payload: bytes):
     a.ins("adds r2, #1")
     a.ins("str r2, [r4, #8]")
     a.ins("str r0, [r4, #0x0C]")
+    a.ins("ldr r2, [r4, #4]")                    # armed?
+    a.ins("cmp r2, #1")
+    a.br(COND_NE, "h1_pop")
+    a.ins("cmp r0, #0")
+    a.br(COND_EQ, "h1_pop")
+    a.bl("shift_wl")                             # 26px 上移补偿（顶==67 时做一次）
+    a.label("h1_pop")
     a.ins("pop {r0, r1, r2, r3, r4, r5, r6, lr}")
     a.b.extend(bytes.fromhex("2de9f04f2ded048b"))  # 原厂 8B
     a.ldr("ip", 5)
@@ -301,6 +350,12 @@ def build_code(payload: bytes):
     a.ins("str r2, [r5, #0x10]")
     a.ins("str r2, [r5, #0x14]")
     a.ins("str r2, [r5, #0x0C]")
+    a.ins("str r2, [r5, #0x18]")                 # H4 命中计数（scratch+0x18）
+    a.ins("str r2, [r5, #0x1C]")                 # H4 见到 top==67 的次数（scratch+0x1C）
+    a.ins("str r2, [r5, #0x20]")                 # H4 第一次见到时的 top|0x10000（scratch+0x20）
+    a.ins("str r2, [r5, #0x24]")                 # 首次 H4 时的 setA（scratch+0x24）
+    a.ins("str r2, [r5, #0x28]")                 # 首次 H4 时的 r0（scratch+0x28）
+    a.ins("str r2, [r5, #0x2C]")                 # 首次非零 top seen by H4（scratch+0x2C）
     a.ins("movs r2, #1")
     a.ins("str r2, [r5, #4]")                    # armed=1
     a.ins("movs r0, #3")
@@ -308,7 +363,95 @@ def build_code(payload: bytes):
     a.label("on_fail")
     a.ins("movs r0, #0")
     a.ins("pop {r4, r5, r6, pc}")
+
+    # ===== H4：WL 绘制入口 vt+0x1BC (vu2+0x844D88) —— 第一帧绘制前就做 26px 上移（M-45）=====
+    # 切页过渡帧就是它按 67 画出来的；在此入口 shift_wl → 过渡帧也按 41 画，消掉「先低 1 秒」。
+    a.b.extend(b"\0" * (0x1E0 - a.addr))
+    a.label("h4")
+    a.ins("push {r0, r1, r2, r3, r4, r5, lr}")
+    a.ldr("r4", 0)                               # scratch
+    a.ins("ldr r2, [r4, #4]")                    # armed?
+    a.ins("cmp r2, #1")
+    a.br(COND_NE, "h4_pop")
+    a.ins("ldr r1, [r4, #0x18]")                 # H4 命中计数++（诊断：看它在过渡期间有没有被调）
+    a.ins("adds r1, #1")
+    a.ins("str r1, [r4, #0x18]")
+    a.ins("cmp r0, #0")
+    a.br(COND_EQ, "h4_pop")
+    a.ins("ldrh r3, [r0, #0xA2]")                # 当前 top
+    a.ins("ldr r1, [r4, #0x20]")
+    a.ins("cmp r1, #0")
+    a.br(COND_NE, "h4_have")
+    a.ins("orr r1, r3, #0x10000")                # 首次记录 top|0x10000
+    a.ins("str r1, [r4, #0x20]")
+    a.ins("ldr r1, [r4, #8]")                    # 同时记下当时的 setA
+    a.ins("str r1, [r4, #0x24]")
+    a.ins("str r0, [r4, #0x28]")                 # 以及当时的 r0
+    a.label("h4_have")
+    a.ins("ldr r1, [r4, #0x2C]")                 # 首次非零 top
+    a.ins("cmp r1, #0")
+    a.br(COND_NE, "h4_nz_done")
+    a.ins("cmp r3, #0")
+    a.br(COND_EQ, "h4_nz_done")
+    a.ins("orr r1, r3, #0x10000")
+    a.ins("str r1, [r4, #0x2C]")
+    a.label("h4_nz_done")
+    a.ins("cmp r3, #67")
+    a.br(COND_NE, "h4_call")
+    a.ins("ldr r1, [r4, #0x1C]")
+    a.ins("adds r1, #1")
+    a.ins("str r1, [r4, #0x1C]")                 # 见到 67 计数++
+    a.label("h4_call")
+    a.bl("shift_wl")                             # 顶==67 → 78 字段 -26
+    a.label("h4_pop")
+    a.ins("pop {r0, r1, r2, r3, r4, r5, lr}")
+    a.b.extend(bytes.fromhex("2de9f043054687b0"))  # 原厂 8B：push.w {r4-r8,sb,lr}; mov r5,r0; sub sp,#0x1c
+    a.ldr("ip", 12)
+    a.ins("bx ip")
     assert a.addr <= POOL, hex(a.addr)
+
+    # ===== shift_wl：页2 水平仪对象顶边==67 时，把 30 个浮点 y + 48 个 u16 顶/底边全部 -26 =====
+    # 对象几何与原生页3 只差这 78 个字段（wl_cap2/cap3 实测差分），整体 -26 后 = 原生位置 41..387。
+    # 在 setAngle 入口(this=r0)调用，每帧都会来；顶边变 41 后不再触发；切页重建的新对象顶=67 → 自动再补一次。
+    a.b.extend(b"\0" * (SHIFT_OFF - a.addr))
+    a.label("shift_wl")
+    a.ins("ldrh r2, [r0, #0xA2]")                # LTRB.top（第一份）
+    a.ins("cmp r2, #67")
+    a.br(COND_NE, "sh_ret")
+    a.ins("movw r1, #0x0000")
+    a.ins("movt r1, #0x41D0")                    # 26.0f = 0x41D00000
+    a.ins("vmov s1, r1")
+    a.adr("r1", "tbl_f")
+    a.ins("movs r2, #30")
+    a.label("sh_f")
+    a.ins("ldrh r3, [r1]")
+    a.ins("adds r1, #2")
+    a.ins("adds r4, r0, r3")
+    a.ins("vldr s0, [r4]")
+    a.ins("vsub.f32 s0, s0, s1")
+    a.ins("vstr s0, [r4]")
+    a.ins("subs r2, #1")
+    a.br(COND_NE, "sh_f")
+    a.adr("r1", "tbl_u")
+    a.ins("movs r2, #48")
+    a.label("sh_u")
+    a.ins("ldrh r3, [r1]")
+    a.ins("adds r1, #2")
+    a.ins("adds r4, r0, r3")
+    a.ins("ldrh r5, [r4]")
+    a.ins("subs r5, #26")
+    a.ins("strh r5, [r4]")
+    a.ins("subs r2, #1")
+    a.br(COND_NE, "sh_u")
+    a.label("sh_ret")
+    a.ins("bx lr")
+    while a.addr % 4:
+        a.b.append(0)
+    a.label("tbl_f")
+    a.b.extend(b"".join(struct.pack("<H", o) for o in SHIFT_FLOAT_Y))
+    a.label("tbl_u")
+    a.b.extend(b"".join(struct.pack("<H", o) for o in SHIFT_U16_T))
+    assert a.addr <= PAYLOAD_OFF, hex(a.addr)
     a.resolve()
 
     code = bytearray(PAYLOAD_OFF + len(payload))
@@ -334,12 +477,15 @@ def main() -> int:
     h1 = vu2[HOOK1_OFF:HOOK1_OFF + HOOK1_LEN]
     h2 = vu2[HOOK2_OFF:HOOK2_OFF + HOOK2_LEN]
     h3 = vu2[HOOK3_OFF:HOOK3_OFF + HOOK3_LEN]
+    h4b = vu2[HOOK4_OFF:HOOK4_OFF + HOOK4_LEN]
     for nm, h, off_, lib in ((("H0"), h0, HOOK0_OFF, "libObj"), ("H1", h1, HOOK1_OFF, "vu2"),
-                             ("H2", h2, HOOK2_OFF, "vu2"), ("H3", h3, HOOK3_OFF, "vu2")):
+                             ("H2", h2, HOOK2_OFF, "vu2"), ("H3", h3, HOOK3_OFF, "vu2"),
+                             ("H4", h4b, HOOK4_OFF, "vu2")):
         print(f"[{nm}] {lib}+0x{off_:X} 原厂 {h.hex()}")
         for i in md.disasm(h, off_):
             print(f"      0x{i.address:06X} {i.bytes.hex():<10} {i.mnemonic:<9} {i.op_str}")
     assert h1.hex() == "2de9f04f2ded048b"
+    assert h4b.hex() == "2de9f043054687b0", h4b.hex()
     assert md_arm.disasm(vu2[VENEER_GW:VENEER_GW + 4], VENEER_GW).__next__().mnemonic == "add"
     assert md_arm.disasm(vu2[VENEER_CAST:VENEER_CAST + 4], VENEER_CAST).__next__().mnemonic == "add"
 
@@ -348,11 +494,13 @@ def main() -> int:
     t1 = bytes.fromhex("dff800f0") + struct.pack("<I", asm_obj.labels["h1"] + 1)
     t2 = bytes.fromhex("dff800f0") + struct.pack("<I", asm_obj.labels["h2"] + 1)
     t3 = bytes.fromhex("dff800f0") + struct.pack("<I", asm_obj.labels["h3"] + 1) + b"\x00\xbf"
+    t4 = bytes.fromhex("dff800f0") + struct.pack("<I", asm_obj.labels["h4"] + 1)
     hooks = [
         dict(name="H0", target=LIBOBJ_REF + HOOK0_OFF, patch=12, fixup=6, original=h0, template=t0),
         dict(name="H1", target=VU2_REF + HOOK1_OFF, patch=8, fixup=4, original=h1, template=t1),
         dict(name="H2", target=VU2_REF + HOOK2_OFF, patch=8, fixup=4, original=h2, template=t2),
         dict(name="H3", target=VU2_REF + HOOK3_OFF, patch=10, fixup=4, original=h3, template=t3),
+        dict(name="H4", target=VU2_REF + HOOK4_OFF, patch=8, fixup=4, original=h4b, template=t4),
     ]
     for h in hooks:
         assert len(h["template"]) == h["patch"], (h["name"], len(h["template"]), h["patch"])
